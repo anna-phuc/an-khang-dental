@@ -4,7 +4,7 @@ Family dental clinic – Elementor (free) with custom widgets, a child theme and
 
 Portfolio demo website – not a real business. All people and companies on the site are fictional.
 
-- **Live static preview (Vercel):** _add the link after the first deploy_
+- **Live static preview (Vercel):** https://an-khang-dental.vercel.app/
 - **Full case study, features and screenshots:** [sites/an-khang-dental/README.md](sites/an-khang-dental/README.md)
 
 ## What is in this repository

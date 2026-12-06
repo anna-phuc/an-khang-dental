@@ -5,6 +5,7 @@ the Hello Elementor theme, a child theme (`akd-child`) and a small data plugin (
 English only, prices in USD. Portfolio demo website – not a real clinic.
 
 - Local URL: http://localhost:8882
+- Static preview (Vercel, design and content only – forms need the WordPress build): https://an-khang-dental.vercel.app/
 - Stack: WordPress 7.x, PHP 8.2 (the binary bundled with the LocalWP app), SQLite (Database Integration plugin),
   Hello Elementor (parent theme) + Elementor (free), Two Factor, Limit Login Attempts Reloaded, UpdraftPlus,
   WP Super Cache. No Docker, no MySQL, no Git in the build, no paid plugins, no SEO or form plugin.

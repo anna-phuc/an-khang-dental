@@ -1,0 +1,165 @@
+{
+    "content": [
+        {
+            "id": "67ea13f",
+            "elType": "container",
+            "settings": {
+                "content_width": "boxed",
+                "flex_direction": "column",
+                "padding": {
+                    "unit": "px",
+                    "top": "24",
+                    "right": "24",
+                    "bottom": "24",
+                    "left": "24",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "a04f77f",
+                    "elType": "container",
+                    "settings": {
+                        "content_width": "full",
+                        "flex_direction": "column",
+                        "flex_gap": {
+                            "unit": "px",
+                            "row": "12",
+                            "column": "12",
+                            "size": 12,
+                            "isLinked": true
+                        },
+                        "html_tag": "article",
+                        "css_classes": "akd-card akd-service-card akd-reveal",
+                        "padding": {
+                            "unit": "px",
+                            "top": "32",
+                            "right": "24",
+                            "bottom": "32",
+                            "left": "24",
+                            "isLinked": false
+                        },
+                        "padding_mobile": {
+                            "unit": "px",
+                            "top": "20",
+                            "right": "20",
+                            "bottom": "20",
+                            "left": "20",
+                            "isLinked": true
+                        },
+                        "background_background": "classic",
+                        "border_border": "solid",
+                        "border_width": {
+                            "unit": "px",
+                            "top": "1",
+                            "right": "1",
+                            "bottom": "1",
+                            "left": "1",
+                            "isLinked": true
+                        },
+                        "border_radius": {
+                            "unit": "px",
+                            "top": "16",
+                            "right": "16",
+                            "bottom": "16",
+                            "left": "16",
+                            "isLinked": true
+                        },
+                        "__globals__": {
+                            "background_color": "globals/colors?id=akd-white",
+                            "border_color": "globals/colors?id=akd-border"
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "4e89733",
+                            "elType": "widget",
+                            "widgetType": "akd-card-icon",
+                            "settings": {
+                                "icon": "tooth",
+                                "tone": "light"
+                            },
+                            "elements": []
+                        },
+                        {
+                            "id": "8a93700",
+                            "elType": "widget",
+                            "widgetType": "heading",
+                            "settings": {
+                                "title": "Check-up &amp; Cleaning",
+                                "header_size": "h3",
+                                "__globals__": {
+                                    "title_color": "globals/colors?id=text",
+                                    "typography_typography": "globals/typography?id=akd-h3"
+                                }
+                            },
+                            "elements": []
+                        },
+                        {
+                            "id": "d56066a",
+                            "elType": "widget",
+                            "widgetType": "text-editor",
+                            "settings": {
+                                "editor": "<p>A thorough exam, digital X-rays when needed, and a gentle professional cleaning.</p>",
+                                "__globals__": {
+                                    "text_color": "globals/colors?id=akd-muted",
+                                    "typography_typography": "globals/typography?id=akd-body"
+                                },
+                                "hide_mobile": "hidden-mobile"
+                            },
+                            "elements": []
+                        },
+                        {
+                            "id": "b6d5d1a",
+                            "elType": "widget",
+                            "widgetType": "akd-business-field",
+                            "settings": {
+                                "field": "service_price",
+                                "service": "check-up-cleaning",
+                                "link": "none",
+                                "prefix": "From",
+                                "prefix_small": "yes",
+                                "badge": "",
+                                "html_tag": "p",
+                                "look": "heading",
+                                "_css_classes": "akd-price",
+                                "__globals__": {
+                                    "title_color": "globals/colors?id=text",
+                                    "typography_typography": "globals/typography?id=akd-price"
+                                }
+                            },
+                            "elements": []
+                        },
+                        {
+                            "id": "da41b4a",
+                            "elType": "widget",
+                            "widgetType": "akd-card-links",
+                            "settings": {
+                                "links": [
+                                    {
+                                        "_id": "527e570",
+                                        "type": "url",
+                                        "text": "Book a check-up",
+                                        "link": {
+                                            "url": "/contact/?service=check-up-cleaning#book",
+                                            "is_external": "",
+                                            "nofollow": ""
+                                        },
+                                        "icon": "arrow-right"
+                                    }
+                                ]
+                            },
+                            "elements": []
+                        }
+                    ],
+                    "isInner": true
+                }
+            ],
+            "isInner": false
+        }
+    ],
+    "page_settings": [],
+    "version": "0.4",
+    "title": "AKD Service Card",
+    "type": "container"
+}

@@ -1,0 +1,38 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "akd/post-cta",
+	"title": "Booking call-to-action",
+	"category": "akd",
+	"icon": "calendar-alt",
+	"description": "Box at the end of an article inviting readers to book a visit. Type over the heading, text and button; the link is edited from the button toolbar. Untouched fields follow Settings > An Khang Dental settings.",
+	"keywords": [ "cta", "book", "appointment", "button" ],
+	"textdomain": "akd",
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "Have a question about your own teeth?"
+		},
+		"text": {
+			"type": "string",
+			"default": "Book a visit and we will look at your situation together, with clear prices before any treatment."
+		},
+		"button": {
+			"type": "string",
+			"default": "Book an appointment"
+		},
+		"url": {
+			"type": "string",
+			"default": "/contact/#book"
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": true,
+		"reusable": true
+	},
+	"example": {
+		"attributes": {}
+	},
+	"editorScript": "file:./index.js"
+}

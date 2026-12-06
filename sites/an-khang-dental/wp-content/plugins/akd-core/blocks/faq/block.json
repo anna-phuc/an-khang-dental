@@ -1,0 +1,43 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "akd/faq",
+	"title": "FAQ",
+	"category": "akd",
+	"icon": "editor-help",
+	"description": "Questions and answers that open on click, as on the service pages. Add a question with the + button; remove, duplicate or move one with the block toolbar.",
+	"keywords": [ "questions", "faq", "accordion" ],
+	"textdomain": "akd",
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "Common questions"
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"example": {
+		"attributes": {
+			"title": "Common questions"
+		},
+		"innerBlocks": [
+			{
+				"name": "akd/faq-item",
+				"attributes": {
+					"question": "Does a cleaning hurt?",
+					"answer": "Most patients feel only light pressure. Tell us if anything is sensitive and we slow down or numb the area.",
+					"open": true
+				}
+			},
+			{
+				"name": "akd/faq-item",
+				"attributes": {
+					"question": "How long does a visit take?",
+					"answer": "About 45 to 60 minutes for a check-up and cleaning."
+				}
+			}
+		]
+	},
+	"editorScript": "file:./index.js"
+}

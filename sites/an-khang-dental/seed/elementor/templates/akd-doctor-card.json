@@ -1,0 +1,191 @@
+{
+    "content": [
+        {
+            "id": "dcf6244",
+            "elType": "container",
+            "settings": {
+                "content_width": "boxed",
+                "flex_direction": "column",
+                "padding": {
+                    "unit": "px",
+                    "top": "24",
+                    "right": "24",
+                    "bottom": "24",
+                    "left": "24",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "0e2946a",
+                    "elType": "container",
+                    "settings": {
+                        "content_width": "full",
+                        "padding": {
+                            "unit": "px",
+                            "top": "0",
+                            "right": "0",
+                            "bottom": "0",
+                            "left": "0",
+                            "isLinked": true
+                        },
+                        "flex_direction": "column",
+                        "flex_gap": {
+                            "unit": "px",
+                            "row": "0",
+                            "column": "0",
+                            "size": 0,
+                            "isLinked": true
+                        },
+                        "html_tag": "article",
+                        "css_classes": "akd-card akd-doctor-card akd-reveal",
+                        "background_background": "classic",
+                        "border_border": "solid",
+                        "border_width": {
+                            "unit": "px",
+                            "top": "1",
+                            "right": "1",
+                            "bottom": "1",
+                            "left": "1",
+                            "isLinked": true
+                        },
+                        "border_radius": {
+                            "unit": "px",
+                            "top": "16",
+                            "right": "16",
+                            "bottom": "16",
+                            "left": "16",
+                            "isLinked": true
+                        },
+                        "overflow": "hidden",
+                        "__globals__": {
+                            "background_color": "globals/colors?id=akd-white",
+                            "border_color": "globals/colors?id=akd-border"
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "cd4a6a2",
+                            "elType": "widget",
+                            "widgetType": "akd-doctor-photo",
+                            "settings": {
+                                "image": {
+                                    "url": "/wp-content/themes/akd-child/assets/img/doctors/dr-linh-nguyen.svg",
+                                    "id": ""
+                                },
+                                "alt": "Illustration of Dr. Linh Nguyen",
+                                "layout": "card"
+                            },
+                            "elements": []
+                        },
+                        {
+                            "id": "886c2a1",
+                            "elType": "container",
+                            "settings": {
+                                "content_width": "full",
+                                "flex_direction": "column",
+                                "flex_gap": {
+                                    "unit": "px",
+                                    "row": "6",
+                                    "column": "6",
+                                    "size": 6,
+                                    "isLinked": true
+                                },
+                                "padding": {
+                                    "unit": "px",
+                                    "top": "24",
+                                    "right": "24",
+                                    "bottom": "24",
+                                    "left": "24",
+                                    "isLinked": true
+                                },
+                                "padding_mobile": {
+                                    "unit": "px",
+                                    "top": "16",
+                                    "right": "16",
+                                    "bottom": "16",
+                                    "left": "16",
+                                    "isLinked": true
+                                },
+                                "css_classes": "akd-doctor-card__body"
+                            },
+                            "elements": [
+                                {
+                                    "id": "4858b52",
+                                    "elType": "widget",
+                                    "widgetType": "heading",
+                                    "settings": {
+                                        "title": "Dr. Linh Nguyen, DDS",
+                                        "header_size": "h3",
+                                        "__globals__": {
+                                            "title_color": "globals/colors?id=text",
+                                            "typography_typography": "globals/typography?id=akd-h3"
+                                        }
+                                    },
+                                    "elements": []
+                                },
+                                {
+                                    "id": "5f140da",
+                                    "elType": "widget",
+                                    "widgetType": "heading",
+                                    "settings": {
+                                        "title": "Lead Dentist",
+                                        "header_size": "p",
+                                        "__globals__": {
+                                            "title_color": "globals/colors?id=secondary",
+                                            "typography_typography": "globals/typography?id=secondary"
+                                        },
+                                        "_css_classes": "akd-doctor-role"
+                                    },
+                                    "elements": []
+                                },
+                                {
+                                    "id": "acd74df",
+                                    "elType": "widget",
+                                    "widgetType": "text-editor",
+                                    "settings": {
+                                        "editor": "<p>General and cosmetic dentistry</p>",
+                                        "__globals__": {
+                                            "text_color": "globals/colors?id=akd-muted",
+                                            "typography_typography": "globals/typography?id=akd-body"
+                                        }
+                                    },
+                                    "elements": []
+                                },
+                                {
+                                    "id": "b1f2937",
+                                    "elType": "widget",
+                                    "widgetType": "akd-doctor-details",
+                                    "settings": {
+                                        "tags": [],
+                                        "facts": [],
+                                        "lines": [
+                                            {
+                                                "_id": "382c020",
+                                                "icon": "award",
+                                                "text": "14 years of experience"
+                                            },
+                                            {
+                                                "_id": "e1a3bda",
+                                                "icon": "message-circle",
+                                                "text": "Speaks English &amp; Vietnamese"
+                                            }
+                                        ]
+                                    },
+                                    "elements": []
+                                }
+                            ],
+                            "isInner": true
+                        }
+                    ],
+                    "isInner": true
+                }
+            ],
+            "isInner": false
+        }
+    ],
+    "page_settings": [],
+    "version": "0.4",
+    "title": "AKD Doctor Card",
+    "type": "container"
+}

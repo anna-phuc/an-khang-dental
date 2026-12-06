@@ -1,0 +1,326 @@
+{
+    "content": [
+        {
+            "id": "df20e6c",
+            "elType": "container",
+            "settings": {
+                "content_width": "boxed",
+                "flex_direction": "column",
+                "padding": {
+                    "unit": "px",
+                    "top": "24",
+                    "right": "24",
+                    "bottom": "24",
+                    "left": "24",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "e74d633",
+                    "elType": "widget",
+                    "widgetType": "nested-accordion",
+                    "settings": {
+                        "items": [
+                            {
+                                "item_title": "Do you accept insurance?",
+                                "_id": "44a3738"
+                            },
+                            {
+                                "item_title": "How often should I get a cleaning?",
+                                "_id": "6a7a2a9"
+                            },
+                            {
+                                "item_title": "Does whitening hurt my teeth?",
+                                "_id": "1bf794e"
+                            },
+                            {
+                                "item_title": "How long do implants last?",
+                                "_id": "832e118"
+                            },
+                            {
+                                "item_title": "Can I book a same-week visit?",
+                                "_id": "3fec761"
+                            },
+                            {
+                                "item_title": "What should I do in a dental emergency?",
+                                "_id": "b7d7bc9"
+                            }
+                        ],
+                        "title_tag": "h3",
+                        "default_state": "expanded",
+                        "max_items_expended": "one",
+                        "faq_schema": "no",
+                        "accordion_item_title_position_horizontal": "stretch",
+                        "accordion_item_title_icon_position": "end",
+                        "accordion_item_title_icon": {
+                            "value": "fas fa-chevron-down",
+                            "library": "fa-solid"
+                        },
+                        "accordion_item_title_icon_active": {
+                            "value": "fas fa-chevron-up",
+                            "library": "fa-solid"
+                        },
+                        "_css_classes": "akd-faq akd-reveal",
+                        "__globals__": {
+                            "title_typography_typography": "globals/typography?id=secondary",
+                            "normal_title_color": "globals/colors?id=text",
+                            "hover_title_color": "globals/colors?id=secondary",
+                            "active_title_color": "globals/colors?id=secondary",
+                            "normal_icon_color": "globals/colors?id=secondary",
+                            "hover_icon_color": "globals/colors?id=secondary",
+                            "active_icon_color": "globals/colors?id=secondary"
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "a3be9d3",
+                            "elType": "container",
+                            "settings": {
+                                "content_width": "full",
+                                "flex_direction": "column",
+                                "flex_gap": {
+                                    "unit": "px",
+                                    "row": "16",
+                                    "column": "16",
+                                    "size": 16,
+                                    "isLinked": true
+                                },
+                                "padding": {
+                                    "unit": "px",
+                                    "top": "0",
+                                    "right": "24",
+                                    "bottom": "20",
+                                    "left": "24",
+                                    "isLinked": false
+                                },
+                                "css_classes": "akd-faq__panel"
+                            },
+                            "elements": [
+                                {
+                                    "id": "4bcc1a2",
+                                    "elType": "widget",
+                                    "widgetType": "text-editor",
+                                    "settings": {
+                                        "editor": "<p>Yes. We work with most major PPO plans and check your benefits before treatment, so there are no surprises. Bring your insurance card to your first visit, or call us to confirm your plan.</p>",
+                                        "__globals__": {
+                                            "text_color": "globals/colors?id=akd-muted",
+                                            "typography_typography": "globals/typography?id=akd-body"
+                                        }
+                                    },
+                                    "elements": []
+                                }
+                            ],
+                            "isInner": true
+                        },
+                        {
+                            "id": "55dc4fd",
+                            "elType": "container",
+                            "settings": {
+                                "content_width": "full",
+                                "flex_direction": "column",
+                                "flex_gap": {
+                                    "unit": "px",
+                                    "row": "16",
+                                    "column": "16",
+                                    "size": 16,
+                                    "isLinked": true
+                                },
+                                "padding": {
+                                    "unit": "px",
+                                    "top": "0",
+                                    "right": "24",
+                                    "bottom": "20",
+                                    "left": "24",
+                                    "isLinked": false
+                                },
+                                "css_classes": "akd-faq__panel"
+                            },
+                            "elements": [
+                                {
+                                    "id": "db34bde",
+                                    "elType": "widget",
+                                    "widgetType": "text-editor",
+                                    "settings": {
+                                        "editor": "<p>Most adults do well with a cleaning and exam about every six months. Some people need to come more often, for example with gum disease. Your dentist will recommend a schedule that fits you.</p>",
+                                        "__globals__": {
+                                            "text_color": "globals/colors?id=akd-muted",
+                                            "typography_typography": "globals/typography?id=akd-body"
+                                        }
+                                    },
+                                    "elements": []
+                                }
+                            ],
+                            "isInner": true
+                        },
+                        {
+                            "id": "b724c9c",
+                            "elType": "container",
+                            "settings": {
+                                "content_width": "full",
+                                "flex_direction": "column",
+                                "flex_gap": {
+                                    "unit": "px",
+                                    "row": "16",
+                                    "column": "16",
+                                    "size": 16,
+                                    "isLinked": true
+                                },
+                                "padding": {
+                                    "unit": "px",
+                                    "top": "0",
+                                    "right": "24",
+                                    "bottom": "20",
+                                    "left": "24",
+                                    "isLinked": false
+                                },
+                                "css_classes": "akd-faq__panel"
+                            },
+                            "elements": [
+                                {
+                                    "id": "8fc0f4b",
+                                    "elType": "widget",
+                                    "widgetType": "text-editor",
+                                    "settings": {
+                                        "editor": "<p>Some people notice temporary sensitivity during or after whitening. We check your teeth first, choose the gentlest system for you, and adjust the plan if sensitivity is a concern.</p>",
+                                        "__globals__": {
+                                            "text_color": "globals/colors?id=akd-muted",
+                                            "typography_typography": "globals/typography?id=akd-body"
+                                        }
+                                    },
+                                    "elements": []
+                                }
+                            ],
+                            "isInner": true
+                        },
+                        {
+                            "id": "d962c67",
+                            "elType": "container",
+                            "settings": {
+                                "content_width": "full",
+                                "flex_direction": "column",
+                                "flex_gap": {
+                                    "unit": "px",
+                                    "row": "16",
+                                    "column": "16",
+                                    "size": 16,
+                                    "isLinked": true
+                                },
+                                "padding": {
+                                    "unit": "px",
+                                    "top": "0",
+                                    "right": "24",
+                                    "bottom": "20",
+                                    "left": "24",
+                                    "isLinked": false
+                                },
+                                "css_classes": "akd-faq__panel"
+                            },
+                            "elements": [
+                                {
+                                    "id": "02c27df",
+                                    "elType": "widget",
+                                    "widgetType": "text-editor",
+                                    "settings": {
+                                        "editor": "<p>With good daily care and regular check-ups, implants are designed to last for many years. Longevity depends on gum health, your bite and habits such as smoking, and we discuss this in your consultation.</p>",
+                                        "__globals__": {
+                                            "text_color": "globals/colors?id=akd-muted",
+                                            "typography_typography": "globals/typography?id=akd-body"
+                                        }
+                                    },
+                                    "elements": []
+                                }
+                            ],
+                            "isInner": true
+                        },
+                        {
+                            "id": "72391ed",
+                            "elType": "container",
+                            "settings": {
+                                "content_width": "full",
+                                "flex_direction": "column",
+                                "flex_gap": {
+                                    "unit": "px",
+                                    "row": "16",
+                                    "column": "16",
+                                    "size": 16,
+                                    "isLinked": true
+                                },
+                                "padding": {
+                                    "unit": "px",
+                                    "top": "0",
+                                    "right": "24",
+                                    "bottom": "20",
+                                    "left": "24",
+                                    "isLinked": false
+                                },
+                                "css_classes": "akd-faq__panel"
+                            },
+                            "elements": [
+                                {
+                                    "id": "8fc5af0",
+                                    "elType": "widget",
+                                    "widgetType": "text-editor",
+                                    "settings": {
+                                        "editor": "<p>Often, yes. We hold time each week for new and urgent appointments. Send a request online or call [akd_phone link=no] and we will offer the earliest time that suits you.</p>",
+                                        "__globals__": {
+                                            "text_color": "globals/colors?id=akd-muted",
+                                            "typography_typography": "globals/typography?id=akd-body"
+                                        }
+                                    },
+                                    "elements": []
+                                }
+                            ],
+                            "isInner": true
+                        },
+                        {
+                            "id": "ce2a798",
+                            "elType": "container",
+                            "settings": {
+                                "content_width": "full",
+                                "flex_direction": "column",
+                                "flex_gap": {
+                                    "unit": "px",
+                                    "row": "16",
+                                    "column": "16",
+                                    "size": 16,
+                                    "isLinked": true
+                                },
+                                "padding": {
+                                    "unit": "px",
+                                    "top": "0",
+                                    "right": "24",
+                                    "bottom": "20",
+                                    "left": "24",
+                                    "isLinked": false
+                                },
+                                "css_classes": "akd-faq__panel"
+                            },
+                            "elements": [
+                                {
+                                    "id": "49aac86",
+                                    "elType": "widget",
+                                    "widgetType": "text-editor",
+                                    "settings": {
+                                        "editor": "<p>Call us right away. For a knocked-out tooth, keep it moist and avoid touching the root. If you have swelling of the face or trouble breathing or swallowing, go to the nearest emergency room.</p>",
+                                        "__globals__": {
+                                            "text_color": "globals/colors?id=akd-muted",
+                                            "typography_typography": "globals/typography?id=akd-body"
+                                        }
+                                    },
+                                    "elements": []
+                                }
+                            ],
+                            "isInner": true
+                        }
+                    ]
+                }
+            ],
+            "isInner": false
+        }
+    ],
+    "page_settings": [],
+    "version": "0.4",
+    "title": "AKD FAQ",
+    "type": "container"
+}

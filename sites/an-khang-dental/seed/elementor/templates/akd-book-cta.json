@@ -1,0 +1,234 @@
+{
+    "content": [
+        {
+            "id": "cca7fbd",
+            "elType": "container",
+            "settings": {
+                "content_width": "boxed",
+                "flex_direction": "column",
+                "flex_align_items": "center",
+                "flex_gap": {
+                    "unit": "px",
+                    "row": "20",
+                    "column": "20",
+                    "size": 20,
+                    "isLinked": true
+                },
+                "html_tag": "section",
+                "css_classes": "akd-parallax akd-cta-band",
+                "overflow": "hidden",
+                "padding": {
+                    "unit": "px",
+                    "top": "88",
+                    "right": "40",
+                    "bottom": "88",
+                    "left": "40",
+                    "isLinked": false
+                },
+                "padding_tablet": {
+                    "unit": "px",
+                    "top": "66",
+                    "right": "32",
+                    "bottom": "66",
+                    "left": "32",
+                    "isLinked": false
+                },
+                "padding_mobile": {
+                    "unit": "px",
+                    "top": "44",
+                    "right": "20",
+                    "bottom": "44",
+                    "left": "20",
+                    "isLinked": false
+                }
+            },
+            "elements": [
+                {
+                    "id": "abcc5aa",
+                    "elType": "container",
+                    "settings": {
+                        "content_width": "full",
+                        "padding": {
+                            "unit": "px",
+                            "top": "0",
+                            "right": "0",
+                            "bottom": "0",
+                            "left": "0",
+                            "isLinked": true
+                        },
+                        "flex_direction": "column",
+                        "flex_gap": {
+                            "unit": "px",
+                            "row": "16",
+                            "column": "16",
+                            "size": 16,
+                            "isLinked": true
+                        },
+                        "css_classes": "akd-parallax__bg",
+                        "background_overlay_background": "classic",
+                        "background_overlay_opacity": {
+                            "unit": "px",
+                            "size": 0.86,
+                            "sizes": []
+                        },
+                        "__globals__": {
+                            "background_overlay_color": "globals/colors?id=akd-ink-dark",
+                            "background_color": "globals/colors?id=akd-ink-dark"
+                        },
+                        "background_background": "classic",
+                        "background_image": {
+                            "id": 24,
+                            "url": "http://localhost:8882/wp-content/uploads/2026/12/clinic-blue-chair.jpg",
+                            "source": "library"
+                        },
+                        "background_position": "center center",
+                        "background_size": "cover",
+                        "background_repeat": "no-repeat"
+                    },
+                    "elements": [],
+                    "isInner": true
+                },
+                {
+                    "id": "cd4a169",
+                    "elType": "container",
+                    "settings": {
+                        "content_width": "full",
+                        "padding": {
+                            "unit": "px",
+                            "top": "0",
+                            "right": "0",
+                            "bottom": "0",
+                            "left": "0",
+                            "isLinked": true
+                        },
+                        "flex_direction": "column",
+                        "flex_gap": {
+                            "unit": "px",
+                            "row": "20",
+                            "column": "20",
+                            "size": 20,
+                            "isLinked": true
+                        },
+                        "flex_align_items": "center",
+                        "css_classes": "akd-parallax__content akd-reveal"
+                    },
+                    "elements": [
+                        {
+                            "id": "e1005a6",
+                            "elType": "widget",
+                            "widgetType": "heading",
+                            "settings": {
+                                "title": "Ready for a visit that feels easy?",
+                                "header_size": "h2",
+                                "__globals__": {
+                                    "title_color": "globals/colors?id=akd-white",
+                                    "typography_typography": "globals/typography?id=akd-h2"
+                                },
+                                "align": "center"
+                            },
+                            "elements": []
+                        },
+                        {
+                            "id": "c6c83c7",
+                            "elType": "widget",
+                            "widgetType": "text-editor",
+                            "settings": {
+                                "editor": "<p>Tell us what you need and we will find a time that works, often within the same week.</p>",
+                                "__globals__": {
+                                    "text_color": "globals/colors?id=akd-on-dark",
+                                    "typography_typography": "globals/typography?id=akd-lead"
+                                },
+                                "align": "center"
+                            },
+                            "elements": []
+                        },
+                        {
+                            "id": "abb8220",
+                            "elType": "container",
+                            "settings": {
+                                "content_width": "full",
+                                "padding": {
+                                    "unit": "px",
+                                    "top": "0",
+                                    "right": "0",
+                                    "bottom": "0",
+                                    "left": "0",
+                                    "isLinked": true
+                                },
+                                "flex_direction": "row",
+                                "flex_gap": {
+                                    "unit": "px",
+                                    "row": "16",
+                                    "column": "16",
+                                    "size": 16,
+                                    "isLinked": true
+                                },
+                                "flex_wrap": "wrap",
+                                "flex_justify_content": "center",
+                                "css_classes": "akd-btn-group"
+                            },
+                            "elements": [
+                                {
+                                    "id": "11048f2",
+                                    "elType": "widget",
+                                    "widgetType": "button",
+                                    "settings": {
+                                        "text": "Book an appointment",
+                                        "link": {
+                                            "url": "/contact/#book",
+                                            "is_external": "",
+                                            "nofollow": ""
+                                        },
+                                        "_css_classes": "akd-el-btn akd-el-btn--light",
+                                        "background_background": "classic",
+                                        "button_background_hover_background": "classic",
+                                        "border_border": "solid",
+                                        "border_width": {
+                                            "unit": "px",
+                                            "top": "2",
+                                            "right": "2",
+                                            "bottom": "2",
+                                            "left": "2",
+                                            "isLinked": true
+                                        },
+                                        "__globals__": {
+                                            "background_color": "globals/colors?id=akd-white",
+                                            "button_text_color": "globals/colors?id=secondary",
+                                            "button_background_hover_color": "globals/colors?id=akd-tint",
+                                            "hover_color": "globals/colors?id=akd-ink-dark",
+                                            "border_color": "globals/colors?id=akd-white",
+                                            "button_hover_border_color": "globals/colors?id=akd-tint",
+                                            "typography_typography": "globals/typography?id=accent"
+                                        }
+                                    },
+                                    "elements": []
+                                }
+                            ],
+                            "isInner": true
+                        },
+                        {
+                            "id": "0c1e78c",
+                            "elType": "widget",
+                            "widgetType": "akd-business-field",
+                            "settings": {
+                                "field": "phone",
+                                "link": "auto",
+                                "prefix": "Prefer to talk?",
+                                "icon": "phone",
+                                "html_tag": "p",
+                                "look": "contact"
+                            },
+                            "elements": []
+                        }
+                    ],
+                    "isInner": true
+                }
+            ],
+            "isInner": false
+        }
+    ],
+    "page_settings": [],
+    "version": "0.4",
+    "title": "AKD Book CTA",
+    "type": "container"
+}

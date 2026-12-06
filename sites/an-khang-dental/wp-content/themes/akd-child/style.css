@@ -1,0 +1,15 @@
+/*
+Theme Name:   An Khang Dental Child
+Description:  Hello Elementor child theme for An Khang Dental, a family dental clinic website built with Elementor (free). Header, footer, service template and motion are hand-coded here. Portfolio demo website – not a real clinic.
+Author:       An Khang Dental (portfolio demo)
+Template:     hello-elementor
+Version:      0.2.0
+Requires at least: 6.5
+Requires PHP: 8.2
+License:      GNU General Public License v2 or later
+License URI:  https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain:  akd
+Domain Path:  /languages
+*/
+
+/* Styles live in assets/css/main.css (enqueued in functions.php). */

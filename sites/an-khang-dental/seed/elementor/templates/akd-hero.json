@@ -1,0 +1,353 @@
+{
+    "content": [
+        {
+            "id": "6c05fd1",
+            "elType": "container",
+            "settings": {
+                "content_width": "boxed",
+                "flex_direction": "row",
+                "flex_direction_tablet": "column-reverse",
+                "flex_direction_mobile": "column-reverse",
+                "flex_align_items": "stretch",
+                "flex_gap": {
+                    "unit": "px",
+                    "row": "56",
+                    "column": "56",
+                    "size": 56,
+                    "isLinked": true
+                },
+                "flex_gap_tablet": {
+                    "unit": "px",
+                    "row": "32",
+                    "column": "32",
+                    "size": 32,
+                    "isLinked": true
+                },
+                "flex_gap_mobile": {
+                    "unit": "px",
+                    "row": "24",
+                    "column": "24",
+                    "size": 24,
+                    "isLinked": true
+                },
+                "html_tag": "section",
+                "css_classes": "akd-hero",
+                "padding": {
+                    "unit": "px",
+                    "top": "64",
+                    "right": "40",
+                    "bottom": "80",
+                    "left": "40",
+                    "isLinked": false
+                },
+                "padding_tablet": {
+                    "unit": "px",
+                    "top": "48",
+                    "right": "32",
+                    "bottom": "60",
+                    "left": "32",
+                    "isLinked": false
+                },
+                "padding_mobile": {
+                    "unit": "px",
+                    "top": "32",
+                    "right": "20",
+                    "bottom": "40",
+                    "left": "20",
+                    "isLinked": false
+                }
+            },
+            "elements": [
+                {
+                    "id": "9c396ce",
+                    "elType": "container",
+                    "settings": {
+                        "content_width": "full",
+                        "padding": {
+                            "unit": "px",
+                            "top": "0",
+                            "right": "0",
+                            "bottom": "0",
+                            "left": "0",
+                            "isLinked": true
+                        },
+                        "flex_direction": "column",
+                        "flex_gap": {
+                            "unit": "px",
+                            "row": "20",
+                            "column": "20",
+                            "size": 20,
+                            "isLinked": true
+                        },
+                        "width": {
+                            "unit": "%",
+                            "size": 50,
+                            "sizes": []
+                        },
+                        "width_tablet": {
+                            "unit": "%",
+                            "size": 100,
+                            "sizes": []
+                        },
+                        "width_mobile": {
+                            "unit": "%",
+                            "size": 100,
+                            "sizes": []
+                        },
+                        "flex_justify_content": "center",
+                        "css_classes": "akd-hero__copy"
+                    },
+                    "elements": [
+                        {
+                            "id": "2daf103",
+                            "elType": "widget",
+                            "widgetType": "heading",
+                            "settings": {
+                                "title": "Family &amp; cosmetic dentistry · San Jose, CA",
+                                "header_size": "p",
+                                "__globals__": {
+                                    "title_color": "globals/colors?id=secondary",
+                                    "typography_typography": "globals/typography?id=akd-eyebrow"
+                                },
+                                "_css_classes": "akd-eyebrow",
+                                "hide_mobile": "hidden-mobile"
+                            },
+                            "elements": []
+                        },
+                        {
+                            "id": "060a41f",
+                            "elType": "widget",
+                            "widgetType": "heading",
+                            "settings": {
+                                "title": "Family dentistry · San Jose",
+                                "header_size": "p",
+                                "__globals__": {
+                                    "title_color": "globals/colors?id=secondary",
+                                    "typography_typography": "globals/typography?id=akd-eyebrow"
+                                },
+                                "_css_classes": "akd-eyebrow",
+                                "hide_desktop": "hidden-desktop",
+                                "hide_tablet": "hidden-tablet"
+                            },
+                            "elements": []
+                        },
+                        {
+                            "id": "746a68e",
+                            "elType": "widget",
+                            "widgetType": "heading",
+                            "settings": {
+                                "title": "Gentle dental care you can feel good about.",
+                                "header_size": "h1",
+                                "__globals__": {
+                                    "title_color": "globals/colors?id=text",
+                                    "typography_typography": "globals/typography?id=akd-hero"
+                                }
+                            },
+                            "elements": []
+                        },
+                        {
+                            "id": "bac8e0e",
+                            "elType": "widget",
+                            "widgetType": "text-editor",
+                            "settings": {
+                                "editor": "<p>Same-week appointments, clear prices before treatment, and a team that explains every step in plain language.</p>",
+                                "__globals__": {
+                                    "text_color": "globals/colors?id=akd-muted",
+                                    "typography_typography": "globals/typography?id=akd-lead"
+                                }
+                            },
+                            "elements": []
+                        },
+                        {
+                            "id": "f89f7a9",
+                            "elType": "container",
+                            "settings": {
+                                "content_width": "full",
+                                "padding": {
+                                    "unit": "px",
+                                    "top": "0",
+                                    "right": "0",
+                                    "bottom": "0",
+                                    "left": "0",
+                                    "isLinked": true
+                                },
+                                "flex_direction": "row",
+                                "flex_gap": {
+                                    "unit": "px",
+                                    "row": "16",
+                                    "column": "16",
+                                    "size": 16,
+                                    "isLinked": true
+                                },
+                                "flex_wrap": "wrap",
+                                "flex_justify_content": "flex-start",
+                                "css_classes": "akd-btn-group"
+                            },
+                            "elements": [
+                                {
+                                    "id": "3baa9bb",
+                                    "elType": "widget",
+                                    "widgetType": "button",
+                                    "settings": {
+                                        "text": "Book an appointment",
+                                        "link": {
+                                            "url": "/contact/#book",
+                                            "is_external": "",
+                                            "nofollow": ""
+                                        },
+                                        "_css_classes": "akd-el-btn akd-el-btn--primary",
+                                        "background_background": "classic",
+                                        "button_background_hover_background": "classic",
+                                        "border_border": "solid",
+                                        "border_width": {
+                                            "unit": "px",
+                                            "top": "2",
+                                            "right": "2",
+                                            "bottom": "2",
+                                            "left": "2",
+                                            "isLinked": true
+                                        },
+                                        "__globals__": {
+                                            "background_color": "globals/colors?id=primary",
+                                            "button_text_color": "globals/colors?id=akd-white",
+                                            "button_background_hover_color": "globals/colors?id=secondary",
+                                            "hover_color": "globals/colors?id=akd-white",
+                                            "border_color": "globals/colors?id=primary",
+                                            "button_hover_border_color": "globals/colors?id=secondary",
+                                            "typography_typography": "globals/typography?id=accent"
+                                        }
+                                    },
+                                    "elements": []
+                                },
+                                {
+                                    "id": "ef5b0d1",
+                                    "elType": "widget",
+                                    "widgetType": "button",
+                                    "settings": {
+                                        "text": "View all services",
+                                        "link": {
+                                            "url": "/services/",
+                                            "is_external": "",
+                                            "nofollow": ""
+                                        },
+                                        "_css_classes": "akd-el-btn akd-el-btn--secondary",
+                                        "background_background": "classic",
+                                        "button_background_hover_background": "classic",
+                                        "border_border": "solid",
+                                        "border_width": {
+                                            "unit": "px",
+                                            "top": "2",
+                                            "right": "2",
+                                            "bottom": "2",
+                                            "left": "2",
+                                            "isLinked": true
+                                        },
+                                        "__globals__": {
+                                            "background_color": "globals/colors?id=akd-white",
+                                            "button_text_color": "globals/colors?id=secondary",
+                                            "button_background_hover_color": "globals/colors?id=secondary",
+                                            "hover_color": "globals/colors?id=akd-white",
+                                            "border_color": "globals/colors?id=secondary",
+                                            "button_hover_border_color": "globals/colors?id=secondary",
+                                            "typography_typography": "globals/typography?id=accent"
+                                        }
+                                    },
+                                    "elements": []
+                                }
+                            ],
+                            "isInner": true
+                        },
+                        {
+                            "id": "fab17b8",
+                            "elType": "widget",
+                            "widgetType": "akd-trust-row",
+                            "settings": {
+                                "items": [
+                                    {
+                                        "_id": "8e1a227",
+                                        "icon": "star",
+                                        "text": "4.9 demo rating"
+                                    },
+                                    {
+                                        "_id": "0360d46",
+                                        "icon": "calendar-check",
+                                        "text": "Same-week visits"
+                                    },
+                                    {
+                                        "_id": "97805cd",
+                                        "icon": "shield-check",
+                                        "text": "Most PPO plans accepted"
+                                    }
+                                ]
+                            },
+                            "elements": []
+                        }
+                    ],
+                    "isInner": true
+                },
+                {
+                    "id": "47b0865",
+                    "elType": "container",
+                    "settings": {
+                        "content_width": "full",
+                        "padding": {
+                            "unit": "px",
+                            "top": "0",
+                            "right": "0",
+                            "bottom": "0",
+                            "left": "0",
+                            "isLinked": true
+                        },
+                        "flex_direction": "column",
+                        "flex_gap": {
+                            "unit": "px",
+                            "row": "16",
+                            "column": "16",
+                            "size": 16,
+                            "isLinked": true
+                        },
+                        "width": {
+                            "unit": "%",
+                            "size": 50,
+                            "sizes": []
+                        },
+                        "width_tablet": {
+                            "unit": "%",
+                            "size": 100,
+                            "sizes": []
+                        },
+                        "width_mobile": {
+                            "unit": "%",
+                            "size": 100,
+                            "sizes": []
+                        },
+                        "css_classes": "akd-hero__media"
+                    },
+                    "elements": [
+                        {
+                            "id": "c36ba19",
+                            "elType": "widget",
+                            "widgetType": "image",
+                            "settings": {
+                                "image": {
+                                    "id": 23,
+                                    "url": "http://localhost:8882/wp-content/uploads/2026/12/clinic-treatment-room.jpg",
+                                    "source": "library"
+                                },
+                                "image_size": "full",
+                                "_css_classes": "akd-hero__img"
+                            },
+                            "elements": []
+                        }
+                    ],
+                    "isInner": true
+                }
+            ],
+            "isInner": false
+        }
+    ],
+    "page_settings": [],
+    "version": "0.4",
+    "title": "AKD Hero",
+    "type": "container"
+}

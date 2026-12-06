@@ -1,0 +1,32 @@
+/*
+ * Block editor canvas only (enqueue_block_assets, is_admin – includes/price-tokens.php): a price inserted with
+ * "Insert service price" is shown on a light background with a tooltip; the front end prints the plain price
+ * (no span, no style).
+ */
+.akd-token {
+	position: relative;
+	padding: 0 .2em;
+	border-radius: 3px;
+	background: rgba(10, 124, 136, .12);
+	box-shadow: inset 0 -1px 0 rgba(10, 124, 136, .5);
+	cursor: help;
+}
+
+.akd-token:hover::after {
+	content: var(--akd-token-tip, "Updates automatically from the service price");
+	position: absolute;
+	z-index: 20;
+	left: 0;
+	bottom: calc(100% + 6px);
+	width: max-content;
+	max-width: 260px;
+	padding: 4px 8px;
+	border-radius: 2px;
+	background: #1e1e1e;
+	color: #fff;
+	font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	letter-spacing: normal;
+	text-transform: none;
+	white-space: normal;
+	pointer-events: none;
+}

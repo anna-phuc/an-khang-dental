@@ -1,0 +1,2024 @@
+# Copyright (C) 2026 An Khang Dental (portfolio demo)
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: An Khang Dental Core 0.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/akd-core\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-05T10:08:01+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: akd\n"
+
+#. Plugin Name of the plugin
+#: akd-core.php
+msgid "An Khang Dental Core"
+msgstr ""
+
+#. Description of the plugin
+#: akd-core.php
+msgid "Site data for An Khang Dental: the Service post type and its catalog (prices as service meta), the \"An Khang Dental settings\" page (clinic details, opening hours, business wording), data shortcodes, the booking, contact and newsletter forms (stored as private Inquiries), SEO meta + JSON-LD (Dentist, FAQPage, BreadcrumbList), comment and author-archive hardening. Kept out of the theme so content survives a theme switch."
+msgstr ""
+
+#. Author of the plugin
+#: akd-core.php
+msgid "An Khang Dental (portfolio demo)"
+msgstr ""
+
+#: includes/blocks.php:92
+#: includes/elementor.php:70
+#: includes/settings.php:91
+msgid "An Khang Dental"
+msgstr ""
+
+#. translators: 1: first day, 2: last day of a range of days with the same opening hours.
+#. translators: 1: first day, 2: last day (short names).
+#: includes/business-info.php:100
+#: includes/business-info.php:102
+#, php-format
+msgctxt "range of days"
+msgid "%1$s–%2$s"
+msgstr ""
+
+#: includes/business-info.php:125
+msgid "Closed"
+msgstr ""
+
+#. translators: 1: first day, 2: last day, as in "Monday to Saturday".
+#: includes/business-info.php:192
+#, php-format
+msgctxt "open days"
+msgid "%1$s to %2$s"
+msgstr ""
+
+#: includes/elementor.php:95
+msgid "None"
+msgstr ""
+
+#: includes/elementor.php:96
+#: includes/post-types.php:261
+msgid "Tooth"
+msgstr ""
+
+#: includes/elementor.php:97
+#: includes/post-types.php:262
+msgid "Sparkles"
+msgstr ""
+
+#: includes/elementor.php:98
+#: includes/post-types.php:263
+msgid "Braces"
+msgstr ""
+
+#: includes/elementor.php:99
+#: includes/post-types.php:264
+msgid "Implant"
+msgstr ""
+
+#: includes/elementor.php:100
+#: includes/post-types.php:265
+msgid "Shield"
+msgstr ""
+
+#: includes/elementor.php:101
+#: includes/post-types.php:266
+msgid "Emergency"
+msgstr ""
+
+#: includes/elementor.php:102
+#: includes/post-types.php:267
+msgid "Heart"
+msgstr ""
+
+#: includes/elementor.php:103
+#: includes/post-types.php:268
+msgid "Scan"
+msgstr ""
+
+#: includes/elementor.php:104
+#: includes/post-types.php:269
+msgid "Award"
+msgstr ""
+
+#: includes/elementor.php:105
+msgid "Star"
+msgstr ""
+
+#: includes/elementor.php:106
+msgid "Calendar with check"
+msgstr ""
+
+#: includes/elementor.php:107
+msgid "Calendar"
+msgstr ""
+
+#: includes/elementor.php:108
+msgid "Clock"
+msgstr ""
+
+#: includes/elementor.php:109
+msgid "Price tag"
+msgstr ""
+
+#: includes/elementor.php:110
+#: includes/elementor/class-akd-core-widget-business-field.php:67
+#: includes/form-booking.php:23
+#: includes/form-booking.php:321
+#: includes/inquiry-cpt.php:125
+#: includes/settings.php:266
+msgid "Phone"
+msgstr ""
+
+#: includes/elementor.php:111
+msgid "Chat bubble"
+msgstr ""
+
+#: includes/elementor.php:112
+msgid "Map pin"
+msgstr ""
+
+#: includes/elementor.php:113
+#: includes/elementor/class-akd-core-widget-business-field.php:75
+#: includes/form-booking.php:22
+#: includes/form-booking.php:320
+#: includes/form-contact.php:28
+#: includes/form-contact.php:153
+#: includes/form-newsletter.php:140
+#: includes/inquiry-admin.php:23
+#: includes/inquiry-cpt.php:124
+msgid "Email"
+msgstr ""
+
+#: includes/elementor.php:114
+msgid "Check mark"
+msgstr ""
+
+#: includes/elementor.php:115
+msgid "Arrow right"
+msgstr ""
+
+#: includes/elementor.php:116
+msgid "Info"
+msgstr ""
+
+#: includes/elementor.php:117
+msgid "Person"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-arrow-link.php:33
+#: includes/elementor/class-akd-core-widget-arrow-link.php:51
+msgid "Arrow link"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-arrow-link.php:55
+#: includes/elementor/class-akd-core-widget-business-field.php:232
+#: includes/elementor/class-akd-core-widget-card-links.php:72
+#: includes/elementor/class-akd-core-widget-check-list.php:57
+#: includes/elementor/class-akd-core-widget-doctor-details.php:123
+#: includes/elementor/class-akd-core-widget-steps.php:66
+#: includes/elementor/class-akd-core-widget-trust-row.php:59
+msgid "Text"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-arrow-link.php:57
+msgid "Meet the full team"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-arrow-link.php:63
+#: includes/elementor/class-akd-core-widget-business-field.php:148
+#: includes/elementor/class-akd-core-widget-card-links.php:82
+msgid "Link"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-arrow-link.php:71
+#: includes/elementor/class-akd-core-widget-price-table.php:175
+#: includes/elementor/class-akd-core-widget-review-card.php:91
+msgid "Fade in on scroll"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-base.php:100
+msgid "Icon"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-breadcrumb.php:36
+msgid "Breadcrumb (automatic)"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-breadcrumb.php:54
+#: includes/elementor/class-akd-core-widget-breadcrumb.php:136
+msgid "Breadcrumb"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-breadcrumb.php:59
+msgid "Built automatically from the page title and its parent pages."
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-breadcrumb.php:66
+msgid "First link text"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-breadcrumb.php:68
+#: includes/elementor/class-akd-core-widget-breadcrumb.php:90
+#: includes/seo.php:379
+msgid "Home"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-breadcrumb.php:74
+msgid "Current page text"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-breadcrumb.php:77
+msgid "Empty = the page title"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:39
+#: includes/elementor/class-akd-core-widget-business-field.php:88
+msgid "Business field"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:68
+msgid "Address (full)"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:69
+msgid "Address – street"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:70
+msgid "Address – city, state, ZIP"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:71
+#: includes/settings.php:238
+msgid "Clinic name"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:72
+msgid "Open days (e.g. Monday to Saturday)"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:73
+msgid "Opening time of a day"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:74
+msgid "Closing time of a day"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:76
+#: includes/settings.php:272
+msgid "WhatsApp number"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:77
+#: includes/elementor/class-akd-core-widget-price-table.php:80
+msgid "Starting price of a service"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:78
+#: includes/elementor/class-akd-core-widget-price-table.php:81
+msgid "Other price of a service"
+msgstr ""
+
+#. translators: %s: link to the settings page.
+#: includes/elementor/class-akd-core-widget-business-field.php:96
+#, php-format
+msgid "The value comes from %s or from Services (prices). Change it there and every page follows."
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:97
+msgid "Settings › An Khang Dental settings"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:105
+msgid "Show"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:118
+#: includes/settings.php:792
+msgid "Day"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:128
+#: includes/elementor/class-akd-core-widget-price-table.php:89
+#: includes/elementor/class-akd-core-widget-price-table.php:143
+#: includes/form-booking.php:25
+#: includes/form-booking.php:316
+#: includes/inquiry-admin.php:24
+#: includes/inquiry-cpt.php:126
+msgid "Service"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:138
+#: includes/elementor/class-akd-core-widget-price-table.php:99
+msgid "Price line"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:151
+msgid "Automatic (call, map, email or WhatsApp)"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:152
+msgid "No link"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:155
+msgid "Phone opens a call, address opens Google Maps, email opens the mail app. Prices and times are never linked."
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:161
+msgid "Text before"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:164
+msgid "e.g. From"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:171
+msgid "Smaller text before"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:180
+msgid "Text after"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:188
+msgid "Badge"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:191
+msgid "e.g. Same-day when possible"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:198
+msgid "HTML tag"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:217
+msgid "Look"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:220
+msgid "Heading text (price on a card)"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:221
+msgid "Contact line on a dark band"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:222
+msgid "Plain text"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-business-field.php:239
+msgid "Text color"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-card-icon.php:33
+#: includes/elementor/class-akd-core-widget-card-icon.php:51
+#: includes/meta-boxes.php:75
+msgid "Card icon"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-card-icon.php:56
+msgid "Background"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-card-icon.php:59
+msgid "Light section"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-card-icon.php:60
+msgid "Dark band"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-card-links.php:36
+#: includes/elementor/class-akd-core-widget-card-links.php:54
+msgid "Card links"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-card-links.php:60
+msgid "Link type"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-card-links.php:63
+msgid "Link to a page"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-card-links.php:64
+msgid "Call the clinic"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-card-links.php:74
+#: includes/meta-boxes.php:85
+msgid "Learn more"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-card-links.php:76
+msgid "For a call link, {phone} prints the clinic phone number."
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-card-links.php:94
+msgid "Links"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-card-links.php:101
+msgid "Book a check-up"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-check-list.php:34
+#: includes/elementor/class-akd-core-widget-check-list.php:52
+msgid "Check list"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-check-list.php:60
+#: includes/elementor/class-akd-core-widget-check-list.php:72
+msgid "A gentler plan for sensitive teeth"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-check-list.php:66
+#: includes/elementor/class-akd-core-widget-doctor-details.php:132
+msgid "Lines"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-check-list.php:71
+msgid "Shade checked before and after, so you can see the difference"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:36
+msgid "Doctor details"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:54
+#: includes/elementor/class-akd-core-widget-doctor-details.php:80
+msgid "Focus areas"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:59
+msgid "Focus area"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:61
+msgid "Check-ups"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:67
+msgid "Chips"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:78
+msgid "List name (screen readers)"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:85
+#: includes/elementor/class-akd-core-widget-doctor-details.php:107
+msgid "Facts"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:90
+msgid "Label"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:92
+msgid "Education"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:98
+msgid "Value"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:100
+msgid "Doctor of Dental Surgery (DDS)"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:117
+msgid "Lines with an icon"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-details.php:125
+#: includes/elementor/class-akd-core-widget-doctor-details.php:139
+msgid "14 years of experience"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-photo.php:34
+#: includes/elementor/class-akd-core-widget-doctor-photo.php:61
+msgid "Doctor photo"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-photo.php:65
+msgid "Photo"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-photo.php:73
+msgid "Alternative text"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-photo.php:75
+msgid "Illustration of Dr. Linh Nguyen"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-photo.php:77
+msgid "Describes the picture for people who cannot see it. Empty = the alternative text saved in the Media Library."
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-photo.php:83
+msgid "Used in"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-photo.php:86
+msgid "Doctor card (Home)"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-doctor-photo.php:87
+msgid "Team row (Our Team)"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:35
+#: includes/elementor/class-akd-core-widget-price-table.php:53
+msgid "Price table"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:59
+msgid "Prices come from Services (Starting price and Other prices of each service). Type the row names here or directly in the table."
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:68
+msgid "Row name"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:70
+#: includes/elementor/class-akd-core-widget-price-table.php:125
+msgid "Exam + cleaning"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:77
+msgid "Price from"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:109
+msgid "Starting price (show \"From\")"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:119
+msgid "Rows"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:130
+msgid "In-office teeth whitening"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:141
+msgid "First column title"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:150
+msgid "Second column title"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:152
+msgid "Price"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:158
+msgid "Word before a starting price"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:160
+msgid "From"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:166
+msgid "Table description (screen readers)"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-price-table.php:168
+msgid "Starting prices for common services"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-review-card.php:33
+msgid "Review card"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-review-card.php:51
+msgid "Review"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-review-card.php:55
+msgid "Stars"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-review-card.php:66
+msgid "Review text"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-review-card.php:69
+msgid "No judgment and no surprise bill. They showed me my X-rays and explained everything before the cleaning."
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-review-card.php:75
+#: includes/form-booking.php:319
+#: includes/form-contact.php:27
+#: includes/form-contact.php:152
+#: includes/inquiry-admin.php:22
+#: includes/inquiry-cpt.php:123
+msgid "Name"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-review-card.php:77
+msgid "Karen M."
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-review-card.php:83
+msgid "Treatment"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-review-card.php:85
+msgid "Cleaning and exam"
+msgstr ""
+
+#. translators: %d: number of stars (1–5).
+#: includes/elementor/class-akd-core-widget-review-card.php:122
+#: includes/elementor/class-akd-core-widget-review-card.php:145
+#, php-format
+msgid "%d out of 5 stars"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-steps.php:34
+#: includes/elementor/class-akd-core-widget-steps.php:52
+#: includes/elementor/class-akd-core-widget-steps.php:75
+msgid "Steps"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-steps.php:57
+msgid "Step title"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-steps.php:59
+#: includes/elementor/class-akd-core-widget-steps.php:81
+msgid "Check-up first."
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-steps.php:69
+#: includes/elementor/class-akd-core-widget-steps.php:82
+msgid "We make sure your teeth and gums are healthy before we start."
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-trust-row.php:34
+#: includes/elementor/class-akd-core-widget-trust-row.php:52
+msgid "Trust row"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-trust-row.php:61
+#: includes/elementor/class-akd-core-widget-trust-row.php:79
+msgid "Same-week visits"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-trust-row.php:68
+msgid "Items"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-trust-row.php:75
+msgid "4.9 demo rating"
+msgstr ""
+
+#: includes/elementor/class-akd-core-widget-trust-row.php:83
+msgid "Most PPO plans accepted"
+msgstr ""
+
+#: includes/form-booking.php:21
+msgid "Full name"
+msgstr ""
+
+#: includes/form-booking.php:24
+#: includes/form-booking.php:318
+#: includes/inquiry-admin.php:25
+#: includes/inquiry-cpt.php:127
+msgid "Preferred date"
+msgstr ""
+
+#: includes/form-booking.php:26
+#: includes/form-booking.php:322
+msgid "Notes"
+msgstr ""
+
+#: includes/form-booking.php:27
+#: includes/form-contact.php:31
+msgid "Consent"
+msgstr ""
+
+#: includes/form-booking.php:75
+msgid "Please choose a preferred date."
+msgstr ""
+
+#: includes/form-booking.php:79
+msgid "Please enter the date as YYYY-MM-DD."
+msgstr ""
+
+#: includes/form-booking.php:84
+msgid "Please choose a date from tomorrow onwards."
+msgstr ""
+
+#: includes/form-booking.php:87
+msgid "We can only book up to six months ahead. Please choose an earlier date."
+msgstr ""
+
+#. translators: 1: closed days such as "Sundays", 2: open days such as "Monday to Saturday".
+#: includes/form-booking.php:94
+#, php-format
+msgid "We are closed on %1$s. Please choose %2$s."
+msgstr ""
+
+#. translators: %s: starting price such as $4,800.
+#. translators: %s: starting price such as $4,800 (filled in by JavaScript).
+#: includes/form-booking.php:111
+#: templates/booking-form.php:29
+#, php-format
+msgid "Starting from %s – final price confirmed after your exam."
+msgstr ""
+
+#: includes/form-booking.php:164
+#: templates/booking-form.php:128
+msgid "Choose a service to see its starting price."
+msgstr ""
+
+#: includes/form-booking.php:233
+msgid "Please enter your full name."
+msgstr ""
+
+#: includes/form-booking.php:235
+#: includes/form-contact.php:95
+msgid "Your name should be between 2 and 80 characters."
+msgstr ""
+
+#: includes/form-booking.php:240
+#: includes/form-contact.php:100
+#: includes/form-newsletter.php:107
+msgid "Please enter your email address."
+msgstr ""
+
+#: includes/form-booking.php:242
+#: includes/form-contact.php:102
+#: includes/form-newsletter.php:110
+msgid "Please enter a valid email address, for example name@example.com."
+msgstr ""
+
+#: includes/form-booking.php:247
+msgid "Please enter your phone number."
+msgstr ""
+
+#: includes/form-booking.php:249
+msgid "Please enter a valid US phone number, for example (415) 555-0132."
+msgstr ""
+
+#: includes/form-booking.php:260
+msgid "Please choose a service."
+msgstr ""
+
+#: includes/form-booking.php:264
+msgid "Your notes are too long – please keep them under 1,000 characters."
+msgstr ""
+
+#: includes/form-booking.php:267
+msgid "Please confirm that we may contact you about this request."
+msgstr ""
+
+#. translators: 1: service, 2: patient name.
+#. translators: 1: service, 2: reference.
+#: includes/form-booking.php:282
+#: includes/form-booking.php:313
+#, php-format
+msgid "Appointment request – %1$s – %2$s"
+msgstr ""
+
+#: includes/form-booking.php:296
+msgid "Sorry, your request could not be saved. Please try again later or call us."
+msgstr ""
+
+#. translators: 1: reference, 2: service, 3: patient name.
+#: includes/form-booking.php:306
+#, php-format
+msgid "%1$s – %2$s – %3$s"
+msgstr ""
+
+#: includes/form-booking.php:315
+#: includes/inquiry-cpt.php:122
+msgid "Reference"
+msgstr ""
+
+#: includes/form-booking.php:317
+msgid "Starting price"
+msgstr ""
+
+#: includes/form-booking.php:323
+#: includes/form-contact.php:156
+#: includes/form-newsletter.php:141
+msgid "Admin"
+msgstr ""
+
+#: includes/form-contact.php:29
+#: includes/form-contact.php:154
+#: includes/inquiry-cpt.php:129
+msgid "Topic"
+msgstr ""
+
+#: includes/form-contact.php:30
+#: includes/form-contact.php:155
+msgid "Message"
+msgstr ""
+
+#: includes/form-contact.php:93
+msgid "Please enter your name."
+msgstr ""
+
+#: includes/form-contact.php:111
+msgid "Please write a message."
+msgstr ""
+
+#: includes/form-contact.php:113
+msgid "Your message is a little short – please use at least 20 characters."
+msgstr ""
+
+#: includes/form-contact.php:115
+msgid "Your message is too long – please keep it under 2,000 characters."
+msgstr ""
+
+#: includes/form-contact.php:119
+msgid "Please confirm that we may reply to your message."
+msgstr ""
+
+#. translators: %s: sender name.
+#: includes/form-contact.php:132
+#, php-format
+msgid "Contact message from %s"
+msgstr ""
+
+#: includes/form-contact.php:143
+msgid "Sorry, your message could not be saved. Please try again later or call us."
+msgstr ""
+
+#. translators: %s: sender name.
+#: includes/form-contact.php:150
+#, php-format
+msgid "New contact message from %s"
+msgstr ""
+
+#. translators: %s: email address.
+#: includes/form-newsletter.php:124
+#, php-format
+msgid "Subscriber %s"
+msgstr ""
+
+#: includes/form-newsletter.php:132
+msgid "Sorry, we could not save your sign-up. Please try again later."
+msgstr ""
+
+#: includes/form-newsletter.php:138
+msgid "New subscriber"
+msgstr ""
+
+#: includes/forms.php:313
+msgid "Leave this field empty"
+msgstr ""
+
+#: includes/forms.php:398
+msgid "Your session has expired. Please reload the page and send the form again."
+msgstr ""
+
+#: includes/forms.php:399
+msgid "That was quick! Please wait a few seconds and send the form again."
+msgstr ""
+
+#: includes/forms.php:400
+msgid "Too many attempts from your connection. Please wait ten minutes and try again, or call us."
+msgstr ""
+
+#: includes/forms.php:401
+msgid "The form is very busy right now. Please try again in a few minutes, or call us."
+msgstr ""
+
+#. translators: %d: number of fields with an error.
+#: includes/forms.php:433
+#, php-format
+msgid "Please fix %d field:"
+msgid_plural "Please fix %d fields:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/forms.php:435
+msgid "Please check the form and try again."
+msgstr ""
+
+#: includes/forms.php:536
+#: templates/newsletter-form.php:23
+msgid "(required)"
+msgstr ""
+
+#: includes/forms.php:536
+msgid "(optional)"
+msgstr ""
+
+#. translators: %s: link to the privacy policy.
+#: includes/forms.php:634
+#, php-format
+msgid "See our %s."
+msgstr ""
+
+#. translators: %s: link to the privacy policy.
+#: includes/forms.php:634
+msgid "Privacy Policy"
+msgstr ""
+
+#. translators: %s: site URL.
+#: includes/forms.php:1029
+#, php-format
+msgid "Sent by the form on %s"
+msgstr ""
+
+#: includes/hardening.php:124
+msgid "XML-RPC is disabled on this site."
+msgstr ""
+
+#: includes/inquiry-admin.php:20
+#: includes/inquiry-cpt.php:64
+msgid "Inquiry"
+msgstr ""
+
+#: includes/inquiry-admin.php:21
+#: includes/inquiry-admin.php:151
+msgid "Type"
+msgstr ""
+
+#: includes/inquiry-admin.php:26
+msgid "Date"
+msgstr ""
+
+#: includes/inquiry-admin.php:86
+msgid "Filter by type"
+msgstr ""
+
+#: includes/inquiry-admin.php:88
+msgid "All types"
+msgstr ""
+
+#: includes/inquiry-admin.php:136
+#: includes/inquiry-cpt.php:67
+msgid "Inquiry details"
+msgstr ""
+
+#: includes/inquiry-admin.php:165
+msgid "Submitted through the site form. These details are read-only."
+msgstr ""
+
+#: includes/inquiry-cpt.php:22
+msgid "Booking"
+msgstr ""
+
+#: includes/inquiry-cpt.php:23
+msgid "Contact"
+msgstr ""
+
+#: includes/inquiry-cpt.php:24
+msgid "Newsletter"
+msgstr ""
+
+#: includes/inquiry-cpt.php:63
+#: includes/inquiry-cpt.php:65
+msgid "Inquiries"
+msgstr ""
+
+#: includes/inquiry-cpt.php:66
+msgid "All inquiries"
+msgstr ""
+
+#: includes/inquiry-cpt.php:68
+msgid "View inquiry"
+msgstr ""
+
+#: includes/inquiry-cpt.php:69
+msgid "Search inquiries"
+msgstr ""
+
+#: includes/inquiry-cpt.php:70
+msgid "No inquiries yet."
+msgstr ""
+
+#: includes/inquiry-cpt.php:71
+msgid "No inquiries in the trash."
+msgstr ""
+
+#: includes/inquiry-cpt.php:128
+#: includes/meta-boxes.php:56
+msgid "Starting price (USD)"
+msgstr ""
+
+#: includes/inquiry-cpt.php:130
+msgid "Message / notes"
+msgstr ""
+
+#: includes/inquiry-cpt.php:131
+msgid "Consent given"
+msgstr ""
+
+#: includes/inquiry-cpt.php:132
+msgid "Sent from"
+msgstr ""
+
+#: includes/inquiry-cpt.php:133
+msgid "Time check"
+msgstr ""
+
+#: includes/inquiry-cpt.php:208
+msgid "Sent without JavaScript (no time stamp)"
+msgstr ""
+
+#: includes/meta-boxes.php:20
+msgid "Service details"
+msgstr ""
+
+#: includes/meta-boxes.php:53
+msgid "Catalog and prices"
+msgstr ""
+
+#: includes/meta-boxes.php:54
+msgid "Every published service appears in the booking form, in the order set in the \"Order\" field (Page Attributes). Prices print wherever [akd_price] is used (Home, Services, Pricing, articles), so change a price here only."
+msgstr ""
+
+#: includes/meta-boxes.php:58
+msgid "Whole dollars, for example 350. Shown as \"From $350\" and used for the estimate in the booking form."
+msgstr ""
+
+#: includes/meta-boxes.php:61
+msgid "Other prices"
+msgstr ""
+
+#: includes/meta-boxes.php:63
+msgid "Optional, one per line: name | price, for example \"Clear aligners | 5500\". Print one with [akd_price item=\"clear-aligners\"] (the name in lowercase with dashes)."
+msgstr ""
+
+#: includes/meta-boxes.php:66
+msgid "Service key"
+msgstr ""
+
+#: includes/meta-boxes.php:68
+msgid "Lowercase letters, digits and dashes; unique. Used in links such as /contact/?service=teeth-whitening#book and in [akd_price service=\"…\"]. Empty = the slug. Do not change it once links use it."
+msgstr ""
+
+#: includes/meta-boxes.php:71
+msgid "This service has its own page"
+msgstr ""
+
+#: includes/meta-boxes.php:72
+msgid "Unticked: the service is only offered in the booking form and price lists; its address shows \"not found\" and it is left out of search and the sitemap."
+msgstr ""
+
+#: includes/meta-boxes.php:77
+msgid "Tooth (default)"
+msgstr ""
+
+#: includes/meta-boxes.php:84
+msgid "Card link text"
+msgstr ""
+
+#: includes/meta-boxes.php:86
+msgid "Link text on the \"Related services\" card of other service pages, for example \"Whitening details\"."
+msgstr ""
+
+#: includes/meta-boxes.php:89
+msgid "Service page"
+msgstr ""
+
+#: includes/meta-boxes.php:91
+msgid "Duration"
+msgstr ""
+
+#: includes/meta-boxes.php:93
+msgid "For example: 60 minutes, or 12 to 24 months."
+msgstr ""
+
+#: includes/meta-boxes.php:96
+msgid "Price note"
+msgstr ""
+
+#: includes/meta-boxes.php:98
+msgid "Write prices with [akd_price …] so they follow the price fields above."
+msgstr ""
+
+#: includes/meta-boxes.php:101
+msgid "Questions and answers"
+msgstr ""
+
+#: includes/meta-boxes.php:103
+msgid "One question per block: the question on the first line, the answer on the next line. Leave an empty line between blocks."
+msgstr ""
+
+#: includes/meta-boxes.php:106
+#: includes/seo-fields.php:112
+msgid "Meta description"
+msgstr ""
+
+#: includes/meta-boxes.php:108
+msgid "Shown in search results, cut to 155 characters after shortcodes such as [akd_price …] are replaced."
+msgstr ""
+
+#: includes/post-types.php:19
+msgctxt "post type general name"
+msgid "Services"
+msgstr ""
+
+#: includes/post-types.php:20
+msgctxt "post type singular name"
+msgid "Service"
+msgstr ""
+
+#: includes/post-types.php:21
+msgctxt "admin menu"
+msgid "Services"
+msgstr ""
+
+#: includes/post-types.php:22
+msgid "Add New"
+msgstr ""
+
+#: includes/post-types.php:23
+msgid "Add New Service"
+msgstr ""
+
+#: includes/post-types.php:24
+msgid "Edit Service"
+msgstr ""
+
+#: includes/post-types.php:25
+msgid "New Service"
+msgstr ""
+
+#: includes/post-types.php:26
+msgid "View Service"
+msgstr ""
+
+#: includes/post-types.php:27
+msgid "View Services"
+msgstr ""
+
+#: includes/post-types.php:28
+msgid "Search Services"
+msgstr ""
+
+#: includes/post-types.php:29
+msgid "No services found."
+msgstr ""
+
+#: includes/post-types.php:30
+msgid "No services found in Trash."
+msgstr ""
+
+#: includes/post-types.php:31
+msgid "All Services"
+msgstr ""
+
+#: includes/post-types.php:32
+msgid "Service image"
+msgstr ""
+
+#: includes/post-types.php:33
+msgid "Set service image"
+msgstr ""
+
+#: includes/post-types.php:34
+msgid "Remove service image"
+msgstr ""
+
+#: includes/post-types.php:35
+msgid "Use as service image"
+msgstr ""
+
+#: includes/post-types.php:36
+msgid "Service published."
+msgstr ""
+
+#: includes/post-types.php:37
+msgid "Service updated."
+msgstr ""
+
+#: includes/post-types.php:44
+msgid "Dental services with their own detail page and booking form."
+msgstr ""
+
+#. translators: %s: service name.
+#: includes/price-tokens.php:197
+#, php-format
+msgid "%s – starting price"
+msgstr ""
+
+#. translators: 1: service name, 2: price line, e.g. Clear aligners.
+#: includes/price-tokens.php:206
+#, php-format
+msgid "%1$s – %2$s"
+msgstr ""
+
+#: includes/price-tokens.php:245
+msgid "Updates automatically from the service price"
+msgstr ""
+
+#: includes/seo-fields.php:75
+msgid "SEO"
+msgstr ""
+
+#: includes/seo-fields.php:101
+msgid "SEO title"
+msgstr ""
+
+#: includes/seo-fields.php:104
+msgid "Title in the browser tab, in search results and when the page is shared. Empty = the page title and the site name (shown greyed out above)."
+msgstr ""
+
+#: includes/seo-fields.php:109
+msgid "The meta description of a service is in the \"Service details\" box."
+msgstr ""
+
+#: includes/seo-fields.php:115
+msgid "Short summary shown under the title in search results; about 150 characters (longer text is cut to 155). Empty = the excerpt or the start of the text."
+msgstr ""
+
+#. translators: 1: category name, 2: site name.
+#: includes/seo.php:100
+#, php-format
+msgid "Dental tips filed under %1$s from %2$s."
+msgstr ""
+
+#. translators: 1: author name, 2: site name.
+#: includes/seo.php:107
+#, php-format
+msgid "Articles by %1$s at %2$s."
+msgstr ""
+
+#. translators: 1: search terms, 2: site name.
+#: includes/seo.php:111
+#, php-format
+msgid "Search results for \"%1$s\" on %2$s."
+msgstr ""
+
+#. translators: %s: site name.
+#: includes/seo.php:114
+#, php-format
+msgid "This page could not be found on %s. Search the site or go back to the home page."
+msgstr ""
+
+#: includes/settings.php:36
+msgid "Monday"
+msgstr ""
+
+#: includes/settings.php:37
+msgid "Mon"
+msgstr ""
+
+#: includes/settings.php:38
+msgid "Mondays"
+msgstr ""
+
+#: includes/settings.php:42
+msgid "Tuesday"
+msgstr ""
+
+#: includes/settings.php:43
+msgid "Tue"
+msgstr ""
+
+#: includes/settings.php:44
+msgid "Tuesdays"
+msgstr ""
+
+#: includes/settings.php:48
+msgid "Wednesday"
+msgstr ""
+
+#: includes/settings.php:49
+msgid "Wed"
+msgstr ""
+
+#: includes/settings.php:50
+msgid "Wednesdays"
+msgstr ""
+
+#: includes/settings.php:54
+msgid "Thursday"
+msgstr ""
+
+#: includes/settings.php:55
+msgid "Thu"
+msgstr ""
+
+#: includes/settings.php:56
+msgid "Thursdays"
+msgstr ""
+
+#: includes/settings.php:60
+msgid "Friday"
+msgstr ""
+
+#: includes/settings.php:61
+msgid "Fri"
+msgstr ""
+
+#: includes/settings.php:62
+msgid "Fridays"
+msgstr ""
+
+#: includes/settings.php:66
+msgid "Saturday"
+msgstr ""
+
+#: includes/settings.php:67
+msgid "Sat"
+msgstr ""
+
+#: includes/settings.php:68
+msgid "Saturdays"
+msgstr ""
+
+#: includes/settings.php:72
+msgid "Sunday"
+msgstr ""
+
+#: includes/settings.php:73
+msgid "Sun"
+msgstr ""
+
+#: includes/settings.php:74
+msgid "Sundays"
+msgstr ""
+
+#: includes/settings.php:120
+msgid "Book now"
+msgstr ""
+
+#: includes/settings.php:122
+msgid "Gentle, transparent dental care for families in San Jose. Same-week appointments available."
+msgstr ""
+
+#: includes/settings.php:123
+msgid "Visit us"
+msgstr ""
+
+#: includes/settings.php:124
+msgid "Explore"
+msgstr ""
+
+#: includes/settings.php:125
+msgid "Dental tips in your inbox"
+msgstr ""
+
+#: includes/settings.php:127
+msgid "Final price confirmed after your exam."
+msgstr ""
+
+#: includes/settings.php:128
+msgid "Not sure which treatment you need?"
+msgstr ""
+
+#: includes/settings.php:129
+msgid "See all six services with starting prices, or call us and we will help you choose."
+msgstr ""
+
+#: includes/settings.php:131
+msgid "Get dental tips by email"
+msgstr ""
+
+#: includes/settings.php:132
+msgid "Have a question about your own teeth?"
+msgstr ""
+
+#: includes/settings.php:133
+msgid "Book a visit and we will look at your situation together, with clear prices before any treatment."
+msgstr ""
+
+#: includes/settings.php:134
+msgid "Book an appointment"
+msgstr ""
+
+#: includes/settings.php:137
+#: templates/contact-form.php:28
+msgid "Send us a message"
+msgstr ""
+
+#: includes/settings.php:138
+msgid "For general questions, insurance or changes to an appointment. Do not include medical details."
+msgstr ""
+
+#: includes/settings.php:142
+msgid "General question"
+msgstr ""
+
+#: includes/settings.php:143
+msgid "Insurance question"
+msgstr ""
+
+#: includes/settings.php:144
+msgid "Appointment change"
+msgstr ""
+
+#: includes/settings.php:145
+msgid "Other"
+msgstr ""
+
+#: includes/settings.php:148
+msgid "Thank you, your message was sent."
+msgstr ""
+
+#: includes/settings.php:149
+msgid "We usually reply within one business day."
+msgstr ""
+
+#: includes/settings.php:150
+#: templates/booking-form.php:38
+msgid "Request an appointment"
+msgstr ""
+
+#: includes/settings.php:151
+msgid "Takes about a minute. We will contact you to confirm your time."
+msgstr ""
+
+#. translators: {reference} is replaced by the request number; keep it as is.
+#: includes/settings.php:153
+msgid "Thank you, your request was received. Your reference is {reference}."
+msgstr ""
+
+#. translators: {phone} is replaced by the clinic phone number; keep it as is.
+#: includes/settings.php:155
+msgid "What happens next: we will call you from {phone} within one business day to confirm your time."
+msgstr ""
+
+#: includes/settings.php:156
+msgid "You're on the list – thank you!"
+msgstr ""
+
+#: includes/settings.php:234
+msgid "Clinic details"
+msgstr ""
+
+#: includes/settings.php:235
+msgid "Shown in the header top bar, the footer, the mobile action bar, the Contact page, the booking form and the search-engine data. Insert them in page content with the shortcodes listed at the bottom of this page."
+msgstr ""
+
+#: includes/settings.php:243
+msgid "Street address"
+msgstr ""
+
+#: includes/settings.php:248
+msgid "City"
+msgstr ""
+
+#: includes/settings.php:253
+msgid "State"
+msgstr ""
+
+#: includes/settings.php:257
+msgid "ZIP code"
+msgstr ""
+
+#: includes/settings.php:261
+msgid "Country code"
+msgstr ""
+
+#: includes/settings.php:263
+msgid "Two letters, for example US."
+msgstr ""
+
+#: includes/settings.php:269
+msgid "US number, written the way visitors should see it, for example (408) 555-0142."
+msgstr ""
+
+#: includes/settings.php:274
+msgid "International format, for example +14085550142. Leave empty to hide the WhatsApp button."
+msgstr ""
+
+#: includes/settings.php:277
+msgid "Email for form notifications"
+msgstr ""
+
+#: includes/settings.php:279
+msgid "New appointment requests and messages are sent here. Leave empty to use the Administration Email Address (Settings → General)."
+msgstr ""
+
+#: includes/settings.php:282
+msgid "Map latitude"
+msgstr ""
+
+#: includes/settings.php:284
+msgid "Decimal degrees, for example 37.3496 (used by search engines)."
+msgstr ""
+
+#: includes/settings.php:287
+msgid "Map longitude"
+msgstr ""
+
+#: includes/settings.php:289
+msgid "Decimal degrees, for example -121.8890."
+msgstr ""
+
+#: includes/settings.php:292
+msgid "Price range"
+msgstr ""
+
+#: includes/settings.php:294
+msgid "For search engines, for example $$."
+msgstr ""
+
+#: includes/settings.php:299
+msgid "Opening hours"
+msgstr ""
+
+#: includes/settings.php:300
+msgid "Leave both times empty for a day the clinic is closed. Days with the same hours are grouped automatically (for example Mon–Fri). The booking form does not accept dates on closed days."
+msgstr ""
+
+#: includes/settings.php:303
+msgid "Hours by day"
+msgstr ""
+
+#: includes/settings.php:309
+msgid "Header and footer"
+msgstr ""
+
+#: includes/settings.php:310
+msgid "The menus are edited in Appearance → Menus. The demo notice at the bottom of the footer is fixed (required for this portfolio site)."
+msgstr ""
+
+#: includes/settings.php:313
+msgid "Booking button text"
+msgstr ""
+
+#: includes/settings.php:318
+msgid "Booking button link"
+msgstr ""
+
+#: includes/settings.php:321
+msgid "A path on this site such as /contact/#book, or a full address."
+msgstr ""
+
+#: includes/settings.php:324
+msgid "Footer introduction"
+msgstr ""
+
+#: includes/settings.php:326
+msgid "Short paragraph under the logo. Links, bold and italic are allowed."
+msgstr ""
+
+#: includes/settings.php:329
+msgid "Footer: address column title"
+msgstr ""
+
+#: includes/settings.php:334
+msgid "Footer: menu column title"
+msgstr ""
+
+#: includes/settings.php:339
+msgid "Footer: newsletter column title"
+msgstr ""
+
+#: includes/settings.php:346
+msgid "Service pages, News and articles"
+msgstr ""
+
+#: includes/settings.php:347
+msgid "The title and introduction of the News page are the content of the News page itself (Pages → News)."
+msgstr ""
+
+#: includes/settings.php:350
+msgid "Service page: note under the price"
+msgstr ""
+
+#: includes/settings.php:352
+msgid "Shown in the price box of every service page."
+msgstr ""
+
+#: includes/settings.php:355
+msgid "Service page: help box title"
+msgstr ""
+
+#: includes/settings.php:359
+msgid "Service page: help box text"
+msgstr ""
+
+#: includes/settings.php:363
+msgid "News page: newsletter title"
+msgstr ""
+
+#: includes/settings.php:368
+msgid "Articles: call-to-action title"
+msgstr ""
+
+#: includes/settings.php:371
+msgid "The box at the end of every article (block “Booking call-to-action”). An article whose box was retyped in the editor keeps its own text."
+msgstr ""
+
+#: includes/settings.php:374
+msgid "Articles: call-to-action text"
+msgstr ""
+
+#: includes/settings.php:378
+msgid "Articles: button text"
+msgstr ""
+
+#: includes/settings.php:383
+msgid "Articles: button link"
+msgstr ""
+
+#: includes/settings.php:390
+msgid "Forms"
+msgstr ""
+
+#: includes/settings.php:391
+msgid "Wording of the contact, booking and newsletter forms. Field labels and error messages are interface text (translations, see README)."
+msgstr ""
+
+#: includes/settings.php:394
+msgid "Contact form: title"
+msgstr ""
+
+#: includes/settings.php:398
+msgid "Contact form: introduction"
+msgstr ""
+
+#: includes/settings.php:402
+msgid "Contact form: topics"
+msgstr ""
+
+#: includes/settings.php:405
+msgid "One topic per line, at most 12: \"key | Label\", for example \"billing | Billing question\". A line with only a label gets a key made from it. Keep the key of a topic once messages use it (the Inquiries list shows it)."
+msgstr ""
+
+#: includes/settings.php:408
+msgid "Contact form: thank-you message"
+msgstr ""
+
+#: includes/settings.php:413
+msgid "Contact form: reply time"
+msgstr ""
+
+#: includes/settings.php:415
+msgid "Shown under the thank-you message, for example \"We usually reply within one business day.\""
+msgstr ""
+
+#: includes/settings.php:418
+msgid "Booking form: title"
+msgstr ""
+
+#: includes/settings.php:422
+msgid "Booking form: introduction"
+msgstr ""
+
+#: includes/settings.php:426
+msgid "Booking form: thank-you message"
+msgstr ""
+
+#: includes/settings.php:429
+msgid "{reference} is replaced by the request number (the sentence with it is left out when there is none)."
+msgstr ""
+
+#: includes/settings.php:432
+msgid "Booking form: what happens next"
+msgstr ""
+
+#: includes/settings.php:434
+msgid "{phone} is replaced by the clinic phone number."
+msgstr ""
+
+#: includes/settings.php:437
+msgid "Newsletter: thank-you message"
+msgstr ""
+
+#: includes/settings.php:482
+msgid "An Khang Dental clinic details and business wording."
+msgstr ""
+
+#. translators: %s: day of the week.
+#: includes/settings.php:624
+#, php-format
+msgid "%s: enter both an opening and a closing time (opening first), or leave both empty for a closed day. The previous hours were kept."
+msgstr ""
+
+#. translators: %s: field label.
+#: includes/settings.php:662
+#, php-format
+msgid "%s: the value is empty or not valid. The previous value was kept."
+msgstr ""
+
+#: includes/settings.php:695
+#: includes/settings.php:696
+msgid "An Khang Dental settings"
+msgstr ""
+
+#: includes/settings.php:793
+msgid "Opens"
+msgstr ""
+
+#: includes/settings.php:794
+msgid "Closes"
+msgstr ""
+
+#. translators: 1: day of the week, 2: "opens" or "closes".
+#: includes/settings.php:808
+#, php-format
+msgid "%1$s, %2$s"
+msgstr ""
+
+#: includes/settings.php:810
+msgid "opens"
+msgstr ""
+
+#: includes/settings.php:810
+msgid "closes"
+msgstr ""
+
+#: includes/settings.php:832
+msgid "Phone number as a call link. Options: link=\"no\" (plain text), text=\"Call {phone}\", format=\"tel\" (only the tel: address, for a link you write yourself)."
+msgstr ""
+
+#: includes/settings.php:833
+msgid "Full address. Option: part=\"street\" or part=\"city\"."
+msgstr ""
+
+#: includes/settings.php:834
+msgid "Clinic name."
+msgstr ""
+
+#: includes/settings.php:835
+msgid "Opening hours table."
+msgstr ""
+
+#: includes/settings.php:836
+msgid "Open days in words, for example \"Monday to Saturday\"."
+msgstr ""
+
+#: includes/settings.php:837
+msgid "Opening time of a day, for example 8:00 AM."
+msgstr ""
+
+#: includes/settings.php:838
+msgid "Closing time of a day, for example 2:00 PM."
+msgstr ""
+
+#: includes/settings.php:839
+msgid "Address and phone as an icon list."
+msgstr ""
+
+#: includes/settings.php:840
+msgid "Map that loads after a click."
+msgstr ""
+
+#: includes/settings.php:841
+msgid "Starting price of a service (Services → edit → Service details → Starting price)."
+msgstr ""
+
+#: includes/settings.php:842
+msgid "Price of a line in the \"Other prices\" list of a service."
+msgstr ""
+
+#: includes/settings.php:843
+msgid "Appointment form, optionally with a service selected."
+msgstr ""
+
+#: includes/settings.php:844
+msgid "Contact form."
+msgstr ""
+
+#: includes/settings.php:860
+msgid "One place for the clinic details and the fixed wording of the header, footer, service pages and articles. Services and their prices are edited in Services."
+msgstr ""
+
+#: includes/settings.php:869
+msgid "Shortcodes for page content"
+msgstr ""
+
+#: includes/settings.php:870
+msgid "Use them in Elementor (Heading, Text Editor, HTML or Shortcode widgets) and in the block editor (Shortcode block or inside a paragraph). They always show the current values from this page and from Services."
+msgstr ""
+
+#: includes/settings.php:874
+msgid "Shortcode"
+msgstr ""
+
+#: includes/settings.php:875
+msgid "Prints"
+msgstr ""
+
+#: includes/settings.php:900
+msgid "Settings"
+msgstr ""
+
+#: templates/booking-form.php:21
+msgid "Select a service"
+msgstr ""
+
+#: templates/booking-form.php:84
+msgid "US number, for example (415) 555-0132."
+msgstr ""
+
+#. translators: %s: open days such as "Monday to Saturday" (from the opening hours).
+#: templates/booking-form.php:103
+#, php-format
+msgid "We are open %s."
+msgstr ""
+
+#: templates/booking-form.php:140
+msgid "Do not include medical details. We will ask what we need at your visit."
+msgstr ""
+
+#. translators: %s: clinic name.
+#: templates/booking-form.php:153
+#, php-format
+msgid "I agree that %s may contact me about this request."
+msgstr ""
+
+#: templates/booking-form.php:163
+msgid "Sending…"
+msgstr ""
+
+#: templates/booking-form.php:165
+msgid "Request appointment"
+msgstr ""
+
+#: templates/contact-form.php:86
+msgid "20 to 2,000 characters. Please do not include medical details."
+msgstr ""
+
+#. translators: %s: clinic name.
+#: templates/contact-form.php:100
+#, php-format
+msgid "I agree that %s may reply to this message."
+msgstr ""
+
+#: templates/contact-form.php:112
+msgid "Send message"
+msgstr ""
+
+#: templates/newsletter-form.php:23
+#: templates/newsletter-form.php:32
+msgid "Email address"
+msgstr ""
+
+#: templates/newsletter-form.php:26
+msgid "Subscribe"
+msgstr ""
+
+#: templates/newsletter-form.php:31
+msgid "We'll only use your email to send dental tips."
+msgstr ""
+
+#: assets/js/price-token.js:27
+#: assets/js/price-token.js:84
+msgid "Service price"
+msgstr ""
+
+#: assets/js/price-token.js:85
+msgid "this price no longer exists and is not shown on the site"
+msgstr ""
+
+#: assets/js/price-token.js:87
+msgid "Updates automatically from the service price. To remove it, press Backspace or Delete next to it."
+msgstr ""
+
+#: assets/js/price-token.js:88
+msgid "Edit this service"
+msgstr ""
+
+#. translators: 1: name of the price, 2: current price.
+#: assets/js/price-token.js:108
+#, js-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: assets/js/price-token.js:110
+msgid "not set"
+msgstr ""
+
+#: assets/js/price-token.js:147
+msgid "Insert service price"
+msgstr ""
+
+#. translators: 1: characters typed, 2: maximum.
+#: assets/js/seo-box.js:23
+#, js-format
+msgid "%1$d / %2$d characters"
+msgstr ""
+
+#: blocks/faq-item/index.js:26
+msgid "Question settings"
+msgstr ""
+
+#: blocks/faq-item/index.js:28
+msgid "Open when the page loads"
+msgstr ""
+
+#: blocks/faq-item/index.js:56
+msgid "Question"
+msgstr ""
+
+#: blocks/faq-item/index.js:73
+msgid "Answer"
+msgstr ""
+
+#: blocks/faq/index.js:39
+msgid "FAQ heading (optional, hidden when empty)"
+msgstr ""
+
+#: blocks/post-cta/index.js:64
+msgid "Button link"
+msgstr ""
+
+#: blocks/post-cta/index.js:76
+msgid "Edit button link"
+msgstr ""
+
+#: blocks/post-cta/index.js:88
+msgid "Site-wide text"
+msgstr ""
+
+#: blocks/post-cta/index.js:92
+msgid "Fields you have not changed follow Settings › An Khang Dental settings › “Articles: call-to-action”, so one change there updates every article. Text typed here applies to this article only."
+msgstr ""
+
+#: blocks/post-cta/index.js:107
+msgid "Use the site-wide text"
+msgstr ""
+
+#: blocks/post-cta/index.js:118
+msgid "Heading, e.g. Have a question about your own teeth?"
+msgstr ""
+
+#: blocks/post-cta/index.js:127
+msgid "Short invitation (optional, hidden when empty)"
+msgstr ""
+
+#: blocks/post-cta/index.js:147
+msgid "Button text"
+msgstr ""
+
+#: blocks/faq-item/block.json
+msgctxt "block title"
+msgid "FAQ question"
+msgstr ""
+
+#: blocks/faq-item/block.json
+msgctxt "block description"
+msgid "One question and its answer inside an FAQ block."
+msgstr ""
+
+#: blocks/faq/block.json
+msgctxt "block title"
+msgid "FAQ"
+msgstr ""
+
+#: blocks/faq/block.json
+msgctxt "block description"
+msgid "Questions and answers that open on click, as on the service pages. Add a question with the + button; remove, duplicate or move one with the block toolbar."
+msgstr ""
+
+#: blocks/faq/block.json
+msgctxt "block keyword"
+msgid "questions"
+msgstr ""
+
+#: blocks/faq/block.json
+msgctxt "block keyword"
+msgid "faq"
+msgstr ""
+
+#: blocks/faq/block.json
+msgctxt "block keyword"
+msgid "accordion"
+msgstr ""
+
+#: blocks/post-cta/block.json
+msgctxt "block title"
+msgid "Booking call-to-action"
+msgstr ""
+
+#: blocks/post-cta/block.json
+msgctxt "block description"
+msgid "Box at the end of an article inviting readers to book a visit. Type over the heading, text and button; the link is edited from the button toolbar. Untouched fields follow Settings > An Khang Dental settings."
+msgstr ""
+
+#: blocks/post-cta/block.json
+msgctxt "block keyword"
+msgid "cta"
+msgstr ""
+
+#: blocks/post-cta/block.json
+msgctxt "block keyword"
+msgid "book"
+msgstr ""
+
+#: blocks/post-cta/block.json
+msgctxt "block keyword"
+msgid "appointment"
+msgstr ""
+
+#: blocks/post-cta/block.json
+msgctxt "block keyword"
+msgid "button"
+msgstr ""

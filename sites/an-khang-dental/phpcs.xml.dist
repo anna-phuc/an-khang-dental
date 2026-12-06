@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<ruleset name="An Khang Dental">
+	<description>WordPress Coding Standards for the akd-child theme and the akd-core plugin.</description>
+
+	<file>wp-content/themes/akd-child</file>
+	<file>wp-content/plugins/akd-core</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*.min.css</exclude-pattern>
+	<exclude-pattern>*.min.js</exclude-pattern>
+	<exclude-pattern>seed/*.json</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="basepath" value="."/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<!-- PHP 8.2 (LocalWP binary), WordPress 6.5+ (plugin/theme header "Requires at least"). -->
+	<config name="testVersion" value="8.2-"/>
+	<config name="minimum_wp_version" value="6.5"/>
+
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!-- single-akd_service.php: the name is fixed by the template hierarchy (single-{post_type}.php) and the
+	     post type is akd_service, so the underscore cannot become a hyphen. -->
+	<rule ref="WordPress.Files.FileName.NotHyphenatedLowercase">
+		<exclude-pattern>*/akd-child/single-akd_service\.php$</exclude-pattern>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="akd"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Functions: akd_core_* (plugin) and akd_child_* (theme); constants AKD_CORE_*; hooks/options akd_*.
+	     "akd" alone is shorter than the 4 characters WPCS accepts, so the prefix is "akd_". -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="akd_"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

@@ -1,0 +1,122 @@
+/* An Khang Dental – form styles (booking, contact, newsletter). Markup comes from akd-core.
+   Colours use the akd-child tokens with fallbacks, so the forms stay usable under another theme. */
+
+.akd-form-card {
+	background: #fff;
+	border: 1px solid var(--akd-border, #D5E3E6);
+	border-radius: var(--akd-r-card, 16px);
+	padding: 24px;
+	box-shadow: var(--akd-shadow-md, 0 8px 24px rgba(14, 42, 49, .08));
+	color: var(--akd-text, #12303A);
+}
+.akd-form-card.akd-form-card > h2 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+.akd-form-card > .akd-form-intro { margin: 0 0 24px; color: var(--akd-muted, #46606A); }
+.akd-form { display: grid; gap: 24px; margin: 0; }
+.akd-form-grid { display: grid; gap: 24px; }
+
+.akd-field label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 16px; line-height: 1.4; }
+.akd-req { font-weight: 400; color: var(--akd-muted, #46606A); }
+.akd-hint { margin: 6px 0 0; color: var(--akd-muted, #46606A); font-size: 16px; }
+/* Links inside labels and hints are underlined, not told apart by colour alone (WCAG 1.4.1). */
+.akd-form :is(label, .akd-hint) a { text-decoration: underline; text-underline-offset: 2px; }
+.akd-form .akd-input,
+.akd-newsletter .akd-input {
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	min-height: 52px;
+	margin: 0;
+	padding: 12px 16px;
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 1.4;
+	color: var(--akd-text, #12303A);
+	background: #fff;
+	border: 1px solid var(--akd-border-strong, #6B868D);
+	border-radius: var(--akd-r-input, 10px);
+}
+.akd-form textarea.akd-input { min-height: 140px; resize: vertical; }
+.akd-form select.akd-input {
+	appearance: none;
+	-webkit-appearance: none;
+	padding-right: 44px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2312303A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 14px center;
+}
+.akd-form .akd-input:focus { outline: 3px solid var(--akd-focus, #1F5FBF); outline-offset: 1px; border-color: var(--akd-focus, #1F5FBF); }
+.akd-form .akd-field--invalid .akd-input { border-color: var(--akd-danger, #B3261E); border-width: 2px; }
+.akd-field-error { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; color: var(--akd-danger, #B3261E); font-weight: 500; font-size: 16px; }
+
+.akd-icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.akd-field-error .akd-icon { width: 20px; height: 20px; margin-top: 2px; }
+
+.akd-check { display: flex; gap: 12px; align-items: flex-start; }
+.akd-check input { width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--akd-primary-dark, #07646E); flex: none; }
+.akd-check label { margin: 0; font-weight: 400; }
+.akd-check a { color: var(--akd-primary-dark, #07646E); }
+
+.akd-estimate { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 16px 24px; border-radius: var(--akd-r-input, 10px); background: var(--akd-tint, #E4F4F6); color: var(--akd-ink-dark, #0E2A31); font-weight: 500; }
+.akd-estimate .akd-icon { color: var(--akd-primary-dark, #07646E); margin-top: 2px; }
+
+/* Honeypot: off-screen, aria-hidden, tabindex -1. */
+.akd-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Status / error summary (role="status"). Empty when there is nothing to say. */
+.akd-status:empty { display: none; }
+.akd-status { display: flex; gap: 12px; align-items: flex-start; padding: 16px 24px; border: 1px solid; border-radius: var(--akd-r-input, 10px); }
+.akd-status b { display: block; }
+.akd-status ul { margin: 8px 0 0; padding-left: 20px; }
+.akd-status--ok { background: #E8F5EE; border-color: var(--akd-success, #1E7A45); color: #11522E; }
+.akd-status--err { background: #FCECEA; border-color: var(--akd-danger, #B3261E); border-left-width: 4px; color: #7F1B16; }
+/* Summary links: dark red on the pink box (8.9:1), underlined. Two classes so the Elementor Kit link
+   colour (`.elementor-kit-N a`, printed later with the same specificity) cannot win (QC r1 BUG-003). */
+.akd-status.akd-status--err a,
+.akd-status.akd-status--err a:hover,
+.akd-status.akd-status--err a:visited { color: #7F1B16; text-decoration: underline; text-underline-offset: 2px; }
+.akd-status.akd-status--err a:hover { text-decoration-thickness: 2px; }
+/* The booking reference (AKD-2026121) never breaks at its hyphen (QC r1 BUG-010). */
+.akd-ref { white-space: nowrap; }
+.akd-status:focus { outline: 3px solid var(--akd-focus, #1F5FBF); outline-offset: 2px; }
+
+.akd-form .akd-btn--block { width: 100%; }
+.akd-btn.is-sending { opacity: .8; cursor: progress; }
+.akd-btn.is-sending .akd-icon { display: none; }
+.akd-spinner { width: 20px; height: 20px; border: 3px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%; animation: akd-spin .8s linear infinite; }
+@keyframes akd-spin { to { transform: rotate(360deg); } }
+
+@media (min-width: 768px) {
+	.akd-form-card { padding: 40px; }
+	.akd-form-grid--2 { grid-template-columns: 1fr 1fr; }
+	.akd-form-grid--2 > .akd-full { grid-column: 1 / -1; }
+}
+
+/* One-row form (newsletter): input and button on the SAME row with the SAME height from 360 px;
+   the focus ring goes around the whole group. */
+.akd-newsletter label.akd-one-row-label { display: block; margin-bottom: 8px; font-weight: 600; }
+.akd-one-row { display: flex; align-items: stretch; gap: 0; overflow: hidden; background: #fff; border: 1px solid var(--akd-border-strong, #6B868D); border-radius: var(--akd-r-btn, 12px); }
+.akd-one-row:focus-within { outline: 3px solid var(--akd-focus, #1F5FBF); outline-offset: 2px; }
+.akd-one-row .akd-input { flex: 1 1 0; min-width: 0; width: 0; height: 52px; min-height: 52px; border: 0; border-radius: 0; outline: 0; padding-inline: 16px; }
+.akd-one-row .akd-input:focus { outline: 0; }
+.akd-one-row .akd-btn { flex: 0 0 auto; height: 52px; min-height: 52px; margin: 0; border-radius: 0; padding-inline: 20px; white-space: nowrap; }
+.akd-one-row-note { margin: 8px 0 0; font-size: 16px; }
+.akd-newsletter .akd-field-error { margin-top: 8px; }
+.akd-newsletter .akd-status { margin-top: 12px; }
+/* Below 400 px a slightly slimmer button keeps the email field at least 200 px wide (Review RV-1). */
+@media (max-width: 399px) { .akd-one-row .akd-btn { padding-inline: 16px; } }
+@media (min-width: 768px) { .akd-one-row .akd-btn { padding-inline: 28px; } }
+
+/* Newsletter on a dark band (footer): accent button, light texts (contrast checked in design.md). */
+.akd-newsletter--dark .akd-one-row-label { color: #fff; }
+.akd-newsletter--dark .akd-one-row { border-color: transparent; }
+.akd-newsletter--dark .akd-one-row .akd-btn { background: var(--akd-on-dark-accent, #5FD3DE); border-color: var(--akd-on-dark-accent, #5FD3DE); color: var(--akd-ink-dark, #0E2A31); }
+.akd-newsletter--dark .akd-one-row .akd-btn:hover { background: #fff; border-color: #fff; color: var(--akd-ink-dark, #0E2A31); }
+.akd-newsletter--dark .akd-one-row-note { color: var(--akd-on-dark-muted, #A9BFC4); }
+.akd-newsletter--dark .akd-field-error { color: #FFB4AB; }
+
+.akd-sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+	.akd-spinner { animation: none; }
+}

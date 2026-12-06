@@ -1,0 +1,404 @@
+# Copyright (C) 2026 An Khang Dental (portfolio demo)
+# This file is distributed under the GNU General Public License v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: An Khang Dental Child 0.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/akd-child\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-05T08:58:18+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: akd\n"
+
+#. Theme Name of the theme
+#: style.css
+msgid "An Khang Dental Child"
+msgstr ""
+
+#. Description of the theme
+#: style.css
+msgid "Hello Elementor child theme for An Khang Dental, a family dental clinic website built with Elementor (free). Header, footer, service template and motion are hand-coded here. Portfolio demo website – not a real clinic."
+msgstr ""
+
+#. Author of the theme
+#: style.css
+msgid "An Khang Dental (portfolio demo)"
+msgstr ""
+
+#: 404.php:18
+msgid "We couldn't find that page"
+msgstr ""
+
+#: 404.php:19
+msgid "The link may be out of date, or the page may have moved. Try a search, or head back to the home page."
+msgstr ""
+
+#: 404.php:22
+#: 404.php:24
+#: search.php:31
+msgid "Search the site"
+msgstr ""
+
+#: 404.php:25
+#: search.php:25
+#: search.php:56
+msgid "Search"
+msgstr ""
+
+#: 404.php:30
+msgid "Back to home"
+msgstr ""
+
+#: 404.php:32
+msgid "Contact us"
+msgstr ""
+
+#: functions.php:31
+msgid "Footer menu"
+msgstr ""
+
+#: header.php:21
+msgid "Skip to content"
+msgstr ""
+
+#: home.php:18
+#: inc/template-tags.php:115
+msgid "News"
+msgstr ""
+
+#: home.php:25
+#: search.php:22
+#: single.php:21
+#: template-parts/service-hero.php:21
+msgid "Breadcrumb"
+msgstr ""
+
+#: home.php:27
+#: inc/template-tags.php:110
+#: search.php:24
+#: single.php:23
+#: template-parts/service-hero.php:23
+msgid "Home"
+msgstr ""
+
+#: home.php:42
+msgid "Articles"
+msgstr ""
+
+#: home.php:57
+#: search.php:77
+msgid "Previous"
+msgstr ""
+
+#: home.php:58
+#: search.php:78
+msgid "Next"
+msgstr ""
+
+#: home.php:59
+msgid "Articles navigation"
+msgstr ""
+
+#: home.php:65
+msgid "No articles yet. Please check back soon."
+msgstr ""
+
+#: home.php:73
+msgid "Get dental tips by email"
+msgstr ""
+
+#. translators: %s: site title.
+#: inc/icons.php:96
+#, php-format
+msgid "%s, home"
+msgstr ""
+
+#: inc/shortcodes.php:22
+#: template-parts/footer.php:35
+msgid "Opening hours"
+msgstr ""
+
+#: inc/shortcodes.php:58
+#: inc/template-tags.php:230
+msgid "Call us"
+msgstr ""
+
+#. translators: 1: clinic name, 2: clinic address.
+#: inc/shortcodes.php:98
+#, php-format
+msgid "Map showing %1$s at %2$s"
+msgstr ""
+
+#: inc/shortcodes.php:116
+msgid "Load map"
+msgstr ""
+
+#: inc/shortcodes.php:117
+msgid "Open in Google Maps"
+msgstr ""
+
+#: inc/shortcodes.php:117
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: inc/shortcodes.php:119
+msgid "Loading the map connects to Google Maps."
+msgstr ""
+
+#: inc/template-tags.php:105
+msgid "About this project"
+msgstr ""
+
+#: inc/template-tags.php:106
+msgid "Privacy Policy"
+msgstr ""
+
+#: inc/template-tags.php:107
+#: inc/template-tags.php:116
+msgid "Contact"
+msgstr ""
+
+#: inc/template-tags.php:111
+msgid "Services"
+msgstr ""
+
+#: inc/template-tags.php:112
+#: search.php:91
+msgid "Pricing"
+msgstr ""
+
+#: inc/template-tags.php:113
+msgid "Our Team"
+msgstr ""
+
+#: inc/template-tags.php:114
+msgid "About"
+msgstr ""
+
+#: inc/template-tags.php:223
+#: single-akd_service.php:67
+#: single-akd_service.php:73
+#: single-akd_service.php:77
+#: template-parts/service-hero.php:50
+msgid "Book this service"
+msgstr ""
+
+#: inc/template-tags.php:237
+#: template-parts/header.php:15
+msgid "Book now"
+msgstr ""
+
+#: inc/template-tags.php:256
+msgid "Learn more"
+msgstr ""
+
+#. translators: %d: minutes.
+#: inc/template-tags.php:297
+#, php-format
+msgid "%d min read"
+msgid_plural "%d min read"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: search terms.
+#: search.php:34
+#, php-format
+msgid "Results for “%s”"
+msgstr ""
+
+#. translators: %s: search terms.
+#: search.php:37
+#, php-format
+msgid "No results for “%s”"
+msgstr ""
+
+#. translators: %d: number of results.
+#: search.php:45
+#, php-format
+msgid "%d result matches your search."
+msgid_plural "%d results match your search."
+msgstr[0] ""
+msgstr[1] ""
+
+#: search.php:47
+msgid "Try another word, for example \"cleaning\", \"braces\" or \"implant\"."
+msgstr ""
+
+#: search.php:53
+msgid "Search again"
+msgstr ""
+
+#: search.php:62
+msgid "Search results"
+msgstr ""
+
+#: search.php:79
+msgid "Search results navigation"
+msgstr ""
+
+#: search.php:86
+msgid "Popular pages"
+msgstr ""
+
+#: search.php:90
+msgid "Our services"
+msgstr ""
+
+#: search.php:92
+msgid "Dental tips & news"
+msgstr ""
+
+#: search.php:93
+#: single.php:78
+msgid "Book an appointment"
+msgstr ""
+
+#: single-akd_service.php:40
+msgid "About this service"
+msgstr ""
+
+#: single-akd_service.php:46
+msgid "Pricing note."
+msgstr ""
+
+#: single-akd_service.php:50
+msgid "Common questions"
+msgstr ""
+
+#: single-akd_service.php:63
+msgid "Price summary"
+msgstr ""
+
+#: single-akd_service.php:64
+msgid "Starting from"
+msgstr ""
+
+#: single-akd_service.php:66
+msgid "Final price confirmed after your exam."
+msgstr ""
+
+#: single-akd_service.php:86
+msgid "Related services"
+msgstr ""
+
+#: single-akd_service.php:99
+msgid "From"
+msgstr ""
+
+#: single-akd_service.php:113
+msgid "Not sure which treatment you need?"
+msgstr ""
+
+#: single-akd_service.php:114
+msgid "See all six services with starting prices, or call us and we will help you choose."
+msgstr ""
+
+#: single-akd_service.php:116
+msgid "All services"
+msgstr ""
+
+#. translators: %s: clinic phone number.
+#: single-akd_service.php:119
+#, php-format
+msgid "Call %s"
+msgstr ""
+
+#: single.php:73
+msgid "Have a question about your own teeth?"
+msgstr ""
+
+#: single.php:74
+msgid "Book a visit and we will look at your situation together, with clear prices before any treatment."
+msgstr ""
+
+#: template-parts/footer.php:15
+msgid "Gentle, transparent dental care for families in San Jose. Same-week appointments available."
+msgstr ""
+
+#: template-parts/footer.php:28
+msgid "Visit us"
+msgstr ""
+
+#: template-parts/footer.php:49
+msgid "Explore"
+msgstr ""
+
+#: template-parts/footer.php:54
+msgid "Dental tips in your inbox"
+msgstr ""
+
+#: template-parts/footer.php:65
+msgid "Portfolio demo website – not a real clinic"
+msgstr ""
+
+#: template-parts/footer.php:66
+msgid "Footer"
+msgstr ""
+
+#: template-parts/footer.php:73
+msgid "Back to top"
+msgstr ""
+
+#: template-parts/footer.php:76
+msgid "Quick actions"
+msgstr ""
+
+#. translators: 1: clinic name, 2: clinic phone number.
+#: template-parts/footer.php:77
+#, php-format
+msgid "Call %1$s, %2$s"
+msgstr ""
+
+#: template-parts/footer.php:79
+msgid "Chat on WhatsApp (opens in a new tab)"
+msgstr ""
+
+#: template-parts/header.php:31
+msgid "Main"
+msgstr ""
+
+#: template-parts/header.php:41
+msgid "Menu"
+msgstr ""
+
+#: template-parts/header.php:43
+msgid "Main (mobile)"
+msgstr ""
+
+#: template-parts/post-card.php:20
+msgid "View service"
+msgstr ""
+
+#: template-parts/post-card.php:21
+msgid "Service"
+msgstr ""
+
+#: template-parts/post-card.php:23
+msgid "Read article"
+msgstr ""
+
+#: template-parts/post-card.php:24
+msgid "Article"
+msgstr ""
+
+#: template-parts/post-card.php:26
+msgid "View page"
+msgstr ""
+
+#: template-parts/post-card.php:27
+msgid "Page"
+msgstr ""
+
+#: template-parts/service-hero.php:35
+msgid "Service summary"
+msgstr ""
+
+#. translators: %s: starting price such as $350.
+#: template-parts/service-hero.php:40
+#, php-format
+msgid "From %s"
+msgstr ""

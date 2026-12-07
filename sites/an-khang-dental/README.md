@@ -5,7 +5,7 @@ the Hello Elementor theme, a child theme (`akd-child`) and a small data plugin (
 English only, prices in USD. Portfolio demo website – not a real clinic.
 
 - Local URL: http://localhost:8882
-- Static preview (Vercel, design and content only – forms need the WordPress build): https://an-khang-dental.vercel.app/
+- Static preview (Vercel, forms are a demo there: they validate and confirm but send and store nothing): https://an-khang-dental.vercel.app/
 - Stack: WordPress 7.x, PHP 8.2 (the binary bundled with the LocalWP app), SQLite (Database Integration plugin),
   Hello Elementor (parent theme) + Elementor (free), Two Factor, Limit Login Attempts Reloaded, UpdraftPlus,
   WP Super Cache. No Docker, no MySQL, no Git in the build, no paid plugins, no SEO or form plugin.
@@ -274,11 +274,10 @@ Problem, approach, hand-written parts and measured results: [`docs/CASE-STUDY.md
 | --- | --- | --- |
 | Lighthouse mobile, Home | Performance 97 · Accessibility 100 · Best Practices 100 · SEO 100 · LCP 2.4 s · CLS 0 | Local WordPress, 2026-12-05 (after the final footer fixes) |
 | Lighthouse mobile, Dental Implants | 98 · 100 · 100 · 100 · LCP 2.18 s · CLS 0 | Local WordPress, QA round 2 |
-| PageSpeed Insights (mobile) | [measure after deploy] | Public static copy on Vercel |
 | Playwright (Chrome, 4 viewports, no form submissions) | 157 passed, 0 failed | Local, after the review fixes |
 | PHP_CodeSniffer (WordPress + PHPCompatibilityWP) | 0 errors, 0 warnings | `akd-child` + `akd-core` |
 
-- Static copy: [link added after deploy] · Demo video of the full WordPress site: [link added after recording]
+- Static preview (Vercel): https://an-khang-dental.vercel.app/ – the booking, contact and newsletter forms are a demo there (they validate and confirm but send and store nothing); site search runs in the full WordPress build (see *Run it locally* in the [repository README](../../README.md)).
 
 ## Image credits
 

@@ -378,4 +378,41 @@ Trạng thái trước khi orchestrator xử lý: BLOCKED – debug.log có 14 P
 ### Orchestrator (2026-12-05)
 - Đã kiểm 14 dòng log chỉ đến từ `wp eval-file` tạm của Builder; lưu trữ (đổi tên, không xóa) thành `debug-archived-20261205-builder-r3-evalfile.log`. `check-php-log` PASS. Home/Pricing/News 200, 1 H1, 0 `[akd_` ở front và trong post_content.
 
+## Form controls (2026-12-07)
+
+Yêu cầu người dùng (Chrome macOS): popup "Service" nền xám đen đè lên ô; lịch "Preferred date" nền đen. Làm: select + date picker theo theme cho mọi select/date ở front end (form đặt lịch: Service + Preferred date; form liên hệ: Topic – không còn select/date nào khác ở front end; newsletter không có). Bản mẫu để 4 site khác port – xem `docs/form-controls-ux.md`.
+
+| File | Tạo/sửa | Nội dung |
+| --- | --- | --- |
+| `wp-content/plugins/akd-core/assets/js/form-controls.js` | tạo | A. combobox APG "Select-Only Combobox" (select thật giữ trong DOM, đồng bộ hai chiều kể cả `select.value =` của JS khác, phát `input`/`change`); B. dialog lịch APG "Date Picker Dialog" (input thật → `type=hidden` giữ `name` + `YYYY-MM-DD`, ô text nhận lại id, gõ tay MM/DD/YYYY, khóa `min`/`max`/thứ đóng cửa). Chỉ chạy khi `(hover: hover) and (pointer: fine)`; popup đưa vào `<body>`, mở dưới ô, lật lên khi thiếu chỗ; hook Elementor `elementor/frontend/init` → `frontend/element_ready/global`; không init 2 lần (`data-akd-fc="on"`); prefix ở 1 dòng `var NS = 'akd'` |
+| `wp-content/plugins/akd-core/assets/css/form-controls.css` | tạo | token `--akd-fc-*` gom đầu file (map tới token AKD), list/lịch nền sáng, mục chọn ✓ + màu `primary-dark`, ngày chọn nền `primary` chữ trắng (4.9:1), hôm nay viền, ngày khóa mờ + gạch; focus 3 px `#1F5FBF`; thắng reset Hello/Kit Elementor (`button:hover`, `table td`, `[tabindex]:focus-visible`); tắt animation khi reduced-motion; forced-colors |
+| `wp-content/plugins/akd-core/assets/css/forms.css` | sửa | `.akd-form, .akd-newsletter { color-scheme: only light; accent-color: primary-dark }` → picker native (điện thoại/tablet) không bao giờ nền đen; ô date căn trái |
+| `wp-content/plugins/akd-core/includes/forms.php` | sửa | `akd_core_page_has_form()` nhận danh sách shortcode (mặc định như cũ); mới `akd_core_register_form_controls()` (style + script defer footer, `wp_add_inline_script` chuỗi `__()` trước script, style vào `<head>` + core inline trên trang có form đặt lịch/liên hệ, filter `akd_core_enqueue_form_controls`), `akd_core_form_controls_config()` (filter `akd_core_form_controls_config`), `akd_core_form_controls_enqueue()`; `akd_core_form_field()` enqueue khi in field `select`/`date` |
+| `wp-content/plugins/akd-core/includes/form-booking.php` | sửa | mới `akd_core_booking_closed_weekdays()` – thứ đóng cửa (0 = CN) từ cùng nguồn với `akd_core_booking_date_error()` (giờ mở cửa trong Settings); validate server KHÔNG đổi |
+| `wp-content/plugins/akd-core/templates/booking-form.php` | sửa | ô ngày in `data-akd-fc-closed-days` (hiện `"0"`) |
+| `docs/form-controls-ux.md` (gốc dự án) | tạo | quyết định UX, bàn phím, API/markup, token cần map, checklist port XDJ/Moc/MXT/LK |
+
+| Kiểm | Kết quả |
+| --- | --- |
+| Playwright Chrome (scratchpad `fc-check.mjs`, 1280 + 375 + không JS + reduced-motion) | **51/51 PASS**: 2 select + 1 date được enhance; bấm nhãn → focus combobox; list mở DƯỚI ô (top 308 > đáy ô 302), rộng = ô (650 px), nền trắng, mục sáng `#E4F4F6`; lật lên khi ô sát đáy (đáy list 820 < đỉnh ô 826); Enter/Space/↓/Alt+↓ mở, ↑↓ Home End PageUp/Down, gõ "d" → Dental Implants, Enter chọn + đóng, Esc đóng không đổi + giữ focus, Tab chọn mục sáng + đi tiếp, click ngoài đóng; chọn → `select.value` + dòng "Starting from $3,200 …" cập nhật; `select.value =` bằng JS và `?service=emergency-care` hiển thị đúng; placeholder muted, không liệt kê ở select bắt buộc. Lịch: mở dưới ô (top 307 > 301), nền trắng, focus vào ô ngày được phép đầu tiên, mọi Chủ nhật + ngày trước `min` `aria-disabled`; ←→↑↓ PageUp/PageDown Home/End đúng; Enter trên Chủ nhật không chọn; Tab/Shift+Tab kẹt trong dialog; Enter chọn → hidden `2026-12-15`, ô `12/15/2026`, focus về nút lịch, nhãn nút "Change date, Tuesday, December 15, 2026"; mở lại focus ngày đã chọn; Esc trả focus; Clear; gõ `12/15/2026`, `Dec 16, 2026` (chuẩn hóa `12/16/2026`), `2026-12-17` đúng, `31/31/2026` → rỗng; Alt+↓ trong ô mở lịch. Gọi `enhance()` lần 2 + thay form (giả lập Elementor render lại) → không nhân đôi, popup mồ côi được dọn. 375 `hasTouch` + OS dark: giữ select/date native, `color-scheme: light only`, `accent-color rgb(7,100,110)`, chọn native → dòng giá cập nhật. Không JS: native như cũ. Reduced-motion: `animation-name: none` |
+| axe (wcag2a/aa, 21aa, 22aa) | 0 vi phạm: 2 form khi đóng, cả trang khi list mở, cả trang khi lịch mở, trạng thái lỗi server |
+| Gửi thật 1 lần (scratchpad `fc-submit.mjs`) | ngày chọn bằng bàn phím trong lịch (PageDown → 2027-01-07), service gõ "fil" → Fillings & Crowns ($180), chờ 4,5 s (bẫy thời gian) → `akd_status=sent`, ref **AKD-2026190** → inquiry **#190**, meta `akd_preferred_date = 2027-01-07`; email ghi ra `runtime/mail/an-khang-dental/20261207-112539-93341.eml` ("Preferred date: 2027-01-07") |
+| Vòng lỗi server (scratchpad `fc-errors.mjs`, không tạo inquiry) | gõ `01/10/2027` (Chủ nhật) + bỏ trống Service → server "We are closed on Sundays…", "Please choose a service."; ô text hiện lại `01/10/2027`, `aria-invalid=true`, `aria-describedby` giữ `-err -hint` + `-akd-fc-format`; combobox `aria-invalid`, viền đỏ 2 px như input khác; link tóm tắt lỗi `#akd-book-preferred-date` → focus ô text, `#akd-book-service` → focus combobox |
+| Trang dịch vụ `/services/dental-implants/` | 2 control enhance, Service chọn sẵn "Dental Implants"; hook Elementor (stub `elementorFrontend.hooks`) đăng ký + enhance phần tử mới 1 lần |
+| Console | 0 lỗi (desktop, mobile, trang dịch vụ, submit, lỗi server) |
+| PHPCS (`"$WPP_PHP" vendor/bin/phpcs`, cả site) | exit 0 |
+| `php -l` forms.php, form-booking.php, booking-form.php; `node --check form-controls.js` | No syntax errors / ok |
+| `bash qa/scripts/check-php-log.sh an-khang-dental` | PASS |
+| Hồi quy `SITE=an-khang-dental npx playwright test -c playwright.akd.config.ts --grep-invert "@form\|@login"` | **161 passed / 0 failed / 57 skipped** (6,4 phút; teardown kit-color trả Kit về `#0A7C88` – đã kiểm). `fc-check.mjs` chạy lại sau 2 sửa nhỏ cuối (nút Today nhảy tới ngày đặt được đầu tiên; bỏ qua select đã có Select2/selectWoo): 51/51 PASS |
+| Kích thước | JS 38,7 KB (10,9 KB gzip), CSS 12 KB (inline trong `<head>`); chỉ nạp ở trang có form đặt lịch/liên hệ (`/contact/`, trang dịch vụ) |
+
+Ảnh: `scratchpad/fc-akd/` – `02-select-open-1280.png`, `03-date-open-1280.png`, `04-date-selected-1280.png`, `05-select-flip-up-1280.png`, `06-native-375-dark-os.png`, `07-before-submit-1280.png`, `08-server-errors-1280.png`.
+
+Chưa làm / lưu ý:
+- Page cache: bản cache `/contact/` (WP Super Cache, tạo 11:11 trước khi sửa) chưa có script mới tới khi hết hạn (1800 s) – không xóa cache; test bằng URL có query. Trang dịch vụ đã cache sau khi sửa.
+- Chưa thử trong Elementor editor thật (cần đăng nhập) – chỉ thử hook bằng stub. Chưa thử Firefox/WebKit (chưa cài trình duyệt), chưa thử Chrome macOS thật với popup native (headless không chụp được popup native).
+- Desktop cửa sổ hẹp < 768 px (chuột): control được enhance nhưng `motion.js` (theme) chỉ ẩn thanh hành động đáy khi focus INPUT/TEXTAREA/SELECT – combobox không kích hoạt; list vẫn nằm trên thanh (z-index 9990). Không sửa theme trong lượt này.
+- Bản tĩnh chưa xuất lại (orchestrator làm).
+- Dữ liệu thử chờ xóa: inquiry #190 (AKD-2026190) + email `20261207-112539-93341.eml`.
+
 GATE: PASS

@@ -45,6 +45,13 @@
 	background-repeat: no-repeat;
 	background-position: right 14px center;
 }
+/* Native pickers (phones/tablets keep them; desktop gets form-controls.js): always light, ticks/day
+   highlights in the brand colour – never the dark system popup. */
+.akd-form,
+.akd-newsletter { color-scheme: only light; accent-color: var(--akd-primary-dark, #07646E); }
+.akd-form input[type="date"].akd-input { text-align: left; }
+.akd-form input[type="date"].akd-input::-webkit-date-and-time-value { text-align: left; }
+.akd-form input[type="date"].akd-input::-webkit-calendar-picker-indicator { cursor: pointer; }
 .akd-form .akd-input:focus { outline: 3px solid var(--akd-focus, #1F5FBF); outline-offset: 1px; border-color: var(--akd-focus, #1F5FBF); }
 .akd-form .akd-field--invalid .akd-input { border-color: var(--akd-danger, #B3261E); border-width: 2px; }
 .akd-field-error { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; color: var(--akd-danger, #B3261E); font-weight: 500; font-size: 16px; }

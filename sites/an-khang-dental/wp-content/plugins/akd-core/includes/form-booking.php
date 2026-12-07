@@ -101,6 +101,37 @@ function akd_core_booking_date_error( $value ) {
 }
 
 /**
+ * Weekdays the date picker shows as unavailable (data-akd-fc-closed-days on the date field), as
+ * JavaScript day numbers (0 = Sunday … 6 = Saturday), comma-separated. Same rule and same source as
+ * akd_core_booking_date_error(): the closed days of the opening hours, none when no open day is set.
+ *
+ * @return string Such as "0", or '' when every day can be chosen.
+ */
+function akd_core_booking_closed_weekdays() {
+	if ( '' === akd_core_open_days_text() ) {
+		return '';
+	}
+
+	$numbers = array(
+		'sunday'    => 0,
+		'monday'    => 1,
+		'tuesday'   => 2,
+		'wednesday' => 3,
+		'thursday'  => 4,
+		'friday'    => 5,
+		'saturday'  => 6,
+	);
+	$closed  = array();
+	foreach ( $numbers as $day => $number ) {
+		if ( ! akd_core_is_open_on( $day ) ) {
+			$closed[] = $number;
+		}
+	}
+
+	return implode( ',', $closed );
+}
+
+/**
  * Estimate sentence (plain text).
  *
  * @param int $price_from Starting price in USD.

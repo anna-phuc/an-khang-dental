@@ -76,6 +76,13 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 	background-repeat: no-repeat;
 	background-position: right 14px center;
 }
+/* Native pickers (phones/tablets keep them; desktop gets form-controls.js): always light, ticks/day
+   highlights in the brand colour – never the dark system popup. */
+.akd-form,
+.akd-newsletter { color-scheme: only light; accent-color: var(--akd-primary-dark, #07646E); }
+.akd-form input[type="date"].akd-input { text-align: left; }
+.akd-form input[type="date"].akd-input::-webkit-date-and-time-value { text-align: left; }
+.akd-form input[type="date"].akd-input::-webkit-calendar-picker-indicator { cursor: pointer; }
 .akd-form .akd-input:focus { outline: 3px solid var(--akd-focus, #1F5FBF); outline-offset: 1px; border-color: var(--akd-focus, #1F5FBF); }
 .akd-form .akd-field--invalid .akd-input { border-color: var(--akd-danger, #B3261E); border-width: 2px; }
 .akd-field-error { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; color: var(--akd-danger, #B3261E); font-weight: 500; font-size: 16px; }
@@ -154,6 +161,231 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 
 /*# sourceURL=https://an-khang-dental.vercel.app/wp-content/plugins/akd-core/assets/css/forms.css */
 </style>
+<style id="akd-core-form-controls-inline-css">
+/* An Khang Dental – themed select + date picker (assets/js/form-controls.js). Desktop / fine pointer only;
+   touch devices keep the native pickers (light, see forms.css).
+   Porting: map the --akd-fc-* tokens below to the site's tokens and replace the `akd-` prefix in class
+   names (must match NS in form-controls.js). Several selectors repeat a class or add an attribute on
+   purpose: Hello Elementor's reset (`[tabindex]…:focus-visible`, `button:hover`, `table td`) and the
+   Elementor Kit (`.elementor-kit-N button…`) would otherwise win. */
+
+/* ---------- tokens (declared on the component roots so they follow the Elementor Global Colors
+   bridge on <body><div role="note" style="background:#111;color:#fff;font:14px/1.5 system-ui,sans-serif;padding:8px 16px;text-align:center">Static preview – cart, checkout, forms, comments and search run only in the full WordPress build (see the demo video in the README).</div>; popups live in <body>) ---------- */
+.akd-fc-select,
+.akd-fc-date,
+.akd-fc-pop {
+	--akd-fc-accent: var(--akd-primary, #0A7C88);          /* selected day (white text on it: 4.9:1) */
+	--akd-fc-accent-strong: var(--akd-primary-dark, #07646E); /* check mark, selected option text, icons */
+	--akd-fc-on-accent: #fff;
+	--akd-fc-hover: var(--akd-tint, #E4F4F6);               /* hover / active option, hovered day */
+	--akd-fc-bg: var(--akd-bg, #fff);
+	--akd-fc-text: var(--akd-text, #12303A);
+	--akd-fc-muted: var(--akd-muted, #46606A);
+	--akd-fc-border: var(--akd-border, #D5E3E6);
+	--akd-fc-border-strong: var(--akd-border-strong, #6B868D);
+	--akd-fc-focus: var(--akd-focus, #1F5FBF);
+	--akd-fc-radius: var(--akd-r-input, 10px);
+	--akd-fc-radius-pop: var(--akd-r-card, 16px);
+	--akd-fc-shadow: var(--akd-shadow-lift, 0 14px 32px rgba(14, 42, 49, .14));
+	--akd-fc-font: var(--akd-font, system-ui, sans-serif);
+	--akd-fc-ease: var(--akd-ease, ease-out);
+	--akd-fc-z: 9990;
+	color-scheme: light;
+}
+
+/* ---------- A. select: wrapper, visible combobox, hidden native select ---------- */
+.akd-fc-select { position: relative; }
+.akd-fc-select > select.akd-fc-native {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	pointer-events: none;
+}
+.akd-fc-select > .akd-fc-select__button.akd-fc-select__button {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-height: 52px;
+	padding-right: 48px;
+	background: var(--akd-fc-bg);
+	color: var(--akd-fc-text);
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.akd-fc-select__value { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.akd-fc-select__button.is-placeholder .akd-fc-select__value { color: var(--akd-fc-muted); }
+/* Chevron in the text colour; turns over while the list is open. */
+.akd-fc-select__button::after {
+	content: "";
+	position: absolute;
+	right: 14px;
+	top: 50%;
+	width: 20px;
+	height: 20px;
+	margin-top: -10px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 20px 20px no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 20px 20px no-repeat;
+	transition: transform .15s var(--akd-fc-ease);
+}
+.akd-fc-select.is-open .akd-fc-select__button::after { transform: rotate(180deg); }
+/* Focus ring = the other fields' (3 px focus colour), on mouse focus too, like the inputs; the border
+   colour comes from forms.css (.akd-input:focus / invalid), as for the other fields. */
+.akd-fc-select > .akd-fc-select__button.akd-fc-select__button[role="combobox"][tabindex]:focus {
+	outline: 3px solid var(--akd-fc-focus);
+	outline-offset: 1px;
+	box-shadow: none;
+}
+.akd-fc-select > .akd-fc-select__button[aria-disabled="true"] { cursor: not-allowed; opacity: .6; }
+
+/* ---------- shared popup ---------- */
+.akd-fc-pop {
+	position: absolute;
+	z-index: var(--akd-fc-z);
+	box-sizing: border-box;
+	margin: 0;
+	background: var(--akd-fc-bg);
+	color: var(--akd-fc-text);
+	border: 1px solid var(--akd-fc-border);
+	border-radius: var(--akd-fc-radius);
+	box-shadow: var(--akd-fc-shadow);
+	font-family: var(--akd-fc-font);
+	font-size: 16px;
+	line-height: 1.4;
+	text-align: left;
+}
+.akd-fc-pop[hidden] { display: none; }
+/* Entry animation (re-runs every time the popup is shown, because it comes back from display:none). */
+.akd-fc-pop:not([hidden]) { animation: akd-fc-in .14s var(--akd-fc-ease); }
+.akd-fc-pop.is-above:not([hidden]) { animation-name: akd-fc-in-up; }
+@keyframes akd-fc-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes akd-fc-in-up { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- listbox ---------- */
+.akd-fc-listbox {
+	max-height: 320px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 6px;
+	outline: 0;
+}
+.akd-fc-option {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 10px 12px;
+	border-radius: 8px;
+	cursor: pointer;
+	color: var(--akd-fc-text);
+}
+.akd-fc-option__check { flex: none; width: 18px; height: 18px; }
+.akd-fc-option[aria-selected="true"] { font-weight: 600; color: var(--akd-fc-accent-strong); }
+.akd-fc-option[aria-selected="true"] .akd-fc-option__check {
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+}
+.akd-fc-option.is-placeholder { color: var(--akd-fc-muted); }
+/* Active option (mouse over it, or moved to with the keyboard): tinted; with the keyboard also ringed. */
+.akd-fc-option.is-active { background: var(--akd-fc-hover); }
+.akd-fc-listbox[data-input="keyboard"] .akd-fc-option.is-active { box-shadow: inset 0 0 0 2px var(--akd-fc-focus); }
+.akd-fc-option[aria-disabled="true"] { color: var(--akd-fc-muted); opacity: .55; cursor: not-allowed; background: none; }
+.akd-fc-group + .akd-fc-group,
+.akd-fc-option + .akd-fc-group { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--akd-fc-border); }
+.akd-fc-group__label { padding: 6px 12px; font-size: 14px; font-weight: 600; color: var(--akd-fc-muted); }
+
+/* ---------- B. date field ---------- */
+.akd-fc-date { position: relative; }
+.akd-fc-date > .akd-fc-date__input.akd-fc-date__input { padding-right: 56px; }
+.akd-fc-date > .akd-fc-date__input::placeholder { color: var(--akd-fc-muted); opacity: 1; }
+.akd-fc-date > button.akd-fc-date__toggle {
+	position: absolute;
+	top: 50%;
+	right: 4px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin: -22px 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--akd-fc-accent-strong);
+	transition: background-color .15s var(--akd-fc-ease);
+}
+.akd-fc-date > button.akd-fc-date__toggle:is(:hover, :focus) { background: var(--akd-fc-hover); color: var(--akd-fc-accent-strong); }
+.akd-fc-date > button.akd-fc-date__toggle:focus-visible { outline: 3px solid var(--akd-fc-focus); outline-offset: 0; box-shadow: none; }
+.akd-fc-date > button.akd-fc-date__toggle:disabled { opacity: .5; cursor: not-allowed; }
+.akd-fc-date svg,
+.akd-fc-dialog svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.akd-fc-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- date dialog ---------- */
+.akd-fc-dialog { width: 328px; max-width: calc(100vw - 16px); padding: 16px; border-radius: var(--akd-fc-radius-pop); overflow-y: auto; }
+.akd-fc-dialog__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.akd-fc-dialog .akd-fc-dialog__title { margin: 0; font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--akd-fc-text); text-align: center; flex: 1; }
+.akd-fc-dialog button.akd-fc-dialog__nav,
+.akd-fc-dialog button.akd-fc-dialog__link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 40px;
+	margin: 0;
+	border: 1px solid var(--akd-fc-border);
+	border-radius: 8px;
+	background: var(--akd-fc-bg);
+	color: var(--akd-fc-accent-strong);
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
+	transition: background-color .15s var(--akd-fc-ease), border-color .15s var(--akd-fc-ease);
+}
+.akd-fc-dialog button.akd-fc-dialog__nav { width: 40px; padding: 0; }
+.akd-fc-dialog button.akd-fc-dialog__link { min-width: 44px; padding: 0 14px; border-color: transparent; }
+.akd-fc-dialog button:is(.akd-fc-dialog__nav, .akd-fc-dialog__link):is(:hover, :focus) { background: var(--akd-fc-hover); border-color: var(--akd-fc-border); color: var(--akd-fc-accent-strong); }
+.akd-fc-dialog button:is(.akd-fc-dialog__nav, .akd-fc-dialog__link):focus-visible { outline: 3px solid var(--akd-fc-focus); outline-offset: 1px; box-shadow: none; }
+.akd-fc-dialog button.akd-fc-dialog__nav[aria-disabled="true"] { opacity: .4; cursor: not-allowed; background: var(--akd-fc-bg); }
+.akd-fc-dialog__foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--akd-fc-border); }
+
+/* Grid: 7 × 6 cells of 40 px. */
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid { width: 100%; margin: 0; border: 0; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font-size: 15px; background: none; }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid :is(th, td) { padding: 0; border: 0; background: none; line-height: 40px; height: 40px; text-align: center; vertical-align: middle; }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid th { font-size: 13px; font-weight: 600; line-height: 32px; height: 32px; color: var(--akd-fc-muted); }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[data-date] { border-radius: 8px; cursor: pointer; color: var(--akd-fc-text); }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[data-date]:hover { background: var(--akd-fc-hover); }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[aria-current="date"] { font-weight: 700; box-shadow: inset 0 0 0 2px var(--akd-fc-accent); }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[aria-disabled="true"] { color: var(--akd-fc-muted); opacity: .5; text-decoration: line-through; cursor: not-allowed; background: none; }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[aria-selected="true"] { background: var(--akd-fc-accent); color: var(--akd-fc-on-accent); font-weight: 700; }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[aria-selected="true"][aria-current="date"] { box-shadow: inset 0 0 0 2px var(--akd-fc-accent), inset 0 0 0 4px var(--akd-fc-on-accent); }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[tabindex]:focus { outline: 0; box-shadow: none; }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[tabindex]:focus-visible { outline: 3px solid var(--akd-fc-focus); outline-offset: 1px; position: relative; z-index: 1; }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[aria-current="date"][tabindex]:focus-visible { box-shadow: inset 0 0 0 2px var(--akd-fc-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+	.akd-fc-pop:not([hidden]),
+	.akd-fc-pop.is-above:not([hidden]) { animation: none; }
+	.akd-fc-select__button::after,
+	.akd-fc-date > button.akd-fc-date__toggle,
+	.akd-fc-dialog button { transition: none; }
+}
+
+@media (forced-colors: active) {
+	.akd-fc-option.is-active,
+	.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[aria-selected="true"] { outline: 2px solid Highlight; }
+	.akd-fc-select__button::after,
+	.akd-fc-option[aria-selected="true"] .akd-fc-option__check { background: CanvasText; }
+}
+
+/*# sourceURL=https://an-khang-dental.vercel.app/wp-content/plugins/akd-core/assets/css/form-controls.css */
+</style>
 <style id="hello-elementor-inline-css">
 html{line-height:1.15;-webkit-text-size-adjust:100%}*,:after,:before{box-sizing:border-box}body{background-color:#fff;color:#333;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-size:1rem;font-weight:400;line-height:1.5;margin:0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}h1,h2,h3,h4,h5,h6{color:inherit;font-family:inherit;font-weight:500;line-height:1.2;margin-block-end:1rem;margin-block-start:.5rem}h1{font-size:2.5rem}h2{font-size:2rem}h3{font-size:1.75rem}h4{font-size:1.5rem}h5{font-size:1.25rem}h6{font-size:1rem}p{margin-block-end:.9rem;margin-block-start:0}hr{box-sizing:content-box;height:0;overflow:visible}pre{font-family:monospace;font-size:1em;white-space:pre-wrap}a{background-color:transparent;color:#c36;text-decoration:none}a:active,a:hover{color:#336}a:not([href]):not([tabindex]),a:not([href]):not([tabindex]):focus,a:not([href]):not([tabindex]):hover{color:inherit;text-decoration:none}a:not([href]):not([tabindex]):focus{outline:0}abbr[title]{border-block-end:none;-webkit-text-decoration:underline dotted;text-decoration:underline dotted}b,strong{font-weight:bolder}code,kbd,samp{font-family:monospace;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}img{border-style:none;height:auto;max-width:100%}details{display:block}summary{display:list-item}figcaption{color:#333;font-size:16px;font-style:italic;font-weight:400;line-height:1.4}[hidden],template{display:none}@media print{*,:after,:before{background:transparent!important;box-shadow:none!important;color:#000!important;text-shadow:none!important}a,a:visited{text-decoration:underline}a[href]:after{content:" (" attr(href) ")"}abbr[title]:after{content:" (" attr(title) ")"}a[href^="#"]:after,a[href^="javascript:"]:after{content:""}pre{white-space:pre-wrap!important}blockquote,pre{-moz-column-break-inside:avoid;border:1px solid #ccc;break-inside:avoid}thead{display:table-header-group}img,tr{-moz-column-break-inside:avoid;break-inside:avoid}h2,h3,p{orphans:3;widows:3}h2,h3{-moz-column-break-after:avoid;break-after:avoid}}label{display:inline-block;line-height:1;vertical-align:middle}button,input,optgroup,select,textarea{font-family:inherit;font-size:1rem;line-height:1.5;margin:0}input[type=date],input[type=email],input[type=number],input[type=password],input[type=search],input[type=tel],input[type=text],input[type=time],input[type=url],select,textarea{border:1px solid #666;border-radius:3px;padding:.5rem 1rem;transition:all .3s;width:100%}input[type=date]:focus,input[type=email]:focus,input[type=number]:focus,input[type=password]:focus,input[type=search]:focus,input[type=tel]:focus,input[type=text]:focus,input[type=time]:focus,input[type=url]:focus,select:focus,textarea:focus{border-color:#333}button,input{overflow:visible}button,select{text-transform:none}[type=button],[type=reset],[type=submit],button{-webkit-appearance:button;width:auto}[type=button],[type=submit],button{background-color:transparent;border:1px solid #c36;border-radius:3px;color:#c36;display:inline-block;font-size:1rem;font-weight:400;padding:.5rem 1rem;text-align:center;transition:all .3s;-webkit-user-select:none;-moz-user-select:none;user-select:none;white-space:nowrap}[type=button]:focus,[type=button]:hover,[type=submit]:focus,[type=submit]:hover,button:focus,button:hover{background-color:#c36;color:#fff;text-decoration:none}[type=button]:not(:disabled),[type=submit]:not(:disabled),button:not(:disabled){cursor:pointer}fieldset{padding:.35em .75em .625em}legend{box-sizing:border-box;color:inherit;display:table;max-width:100%;padding:0;white-space:normal}progress{vertical-align:baseline}textarea{overflow:auto;resize:vertical}[type=checkbox],[type=radio]{box-sizing:border-box;padding:0}[type=number]::-webkit-inner-spin-button,[type=number]::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}[type=search]::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}select{display:block}table{background-color:transparent;border-collapse:collapse;border-spacing:0;font-size:.9em;margin-block-end:15px;width:100%}table td,table th{border:1px solid hsla(0,0%,50%,.502);line-height:1.5;padding:15px;vertical-align:top}table th{font-weight:700}table tfoot th,table thead th{font-size:1em}table caption+thead tr:first-child td,table caption+thead tr:first-child th,table colgroup+thead tr:first-child td,table colgroup+thead tr:first-child th,table thead:first-child tr:first-child td,table thead:first-child tr:first-child th{border-block-start:1px solid hsla(0,0%,50%,.502)}table tbody>tr:nth-child(odd)>td,table tbody>tr:nth-child(odd)>th{background-color:hsla(0,0%,50%,.071)}table tbody tr:hover>td,table tbody tr:hover>th{background-color:hsla(0,0%,50%,.102)}table tbody+tbody{border-block-start:2px solid hsla(0,0%,50%,.502)}@media(max-width:767px){table table{font-size:.8em}table table td,table table th{line-height:1.3;padding:7px}table table th{font-weight:400}}dd,dl,dt,li,ol,ul{background:transparent;border:0;font-size:100%;margin-block-end:0;margin-block-start:0;outline:0;vertical-align:baseline}[tabindex]:not([tabindex="-1"]):not([contenteditable]):focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{box-shadow:0 0 0 4px #fff;outline:2px solid #000;outline-offset:2px}[tabindex]:not([tabindex="-1"]):not([contenteditable]):focus:not(:focus-visible),a:focus:not(:focus-visible),button:focus:not(:focus-visible),input:focus:not(:focus-visible),select:focus:not(:focus-visible),textarea:focus:not(:focus-visible){box-shadow:none;outline:none}
 
@@ -171,7 +403,7 @@ html{line-height:1.15;-webkit-text-size-adjust:100%}*,:after,:before{box-sizing:
 </style>
 <style id="elementor-post-5-inline-css">
 .elementor-kit-5{--e-global-color-primary:#0A7C88;--e-global-color-secondary:#07646E;--e-global-color-text:#12303A;--e-global-color-accent:#0FA3B1;--e-global-color-akd-muted:#46606A;--e-global-color-akd-tint:#E4F4F6;--e-global-color-akd-surface-alt:#F2F8F9;--e-global-color-akd-white:#FFFFFF;--e-global-color-akd-border:#D5E3E6;--e-global-color-akd-ink-dark:#0E2A31;--e-global-color-akd-on-dark:#E6EEF0;--e-global-color-akd-on-dark-accent:#5FD3DE;--e-global-color-akd-star:#B86E00;--e-global-color-akd-success:#1E7A45;--e-global-color-akd-danger:#B3261E;--e-global-typography-primary-font-family:"Inter";--e-global-typography-primary-font-weight:700;--e-global-typography-primary-line-height:1.15em;--e-global-typography-secondary-font-family:"Inter";--e-global-typography-secondary-font-weight:600;--e-global-typography-secondary-line-height:1.25em;--e-global-typography-text-font-family:"Inter";--e-global-typography-text-font-weight:400;--e-global-typography-text-line-height:1.6em;--e-global-typography-accent-font-family:"Inter";--e-global-typography-accent-font-size:16px;--e-global-typography-accent-font-weight:600;--e-global-typography-akd-hero-font-family:"Inter";--e-global-typography-akd-hero-font-size:52px;--e-global-typography-akd-hero-font-weight:700;--e-global-typography-akd-hero-line-height:1.1em;--e-global-typography-akd-hero-letter-spacing:-1px;--e-global-typography-akd-h2-font-family:"Inter";--e-global-typography-akd-h2-font-size:40px;--e-global-typography-akd-h2-font-weight:700;--e-global-typography-akd-h2-line-height:1.2em;--e-global-typography-akd-h3-font-family:"Inter";--e-global-typography-akd-h3-font-size:24px;--e-global-typography-akd-h3-font-weight:600;--e-global-typography-akd-h3-line-height:1.25em;--e-global-typography-akd-lead-font-family:"Inter";--e-global-typography-akd-lead-font-size:20px;--e-global-typography-akd-lead-font-weight:400;--e-global-typography-akd-lead-line-height:1.6em;--e-global-typography-akd-body-font-family:"Inter";--e-global-typography-akd-body-font-size:17px;--e-global-typography-akd-body-font-weight:400;--e-global-typography-akd-body-line-height:1.6em;--e-global-typography-akd-eyebrow-font-family:"Inter";--e-global-typography-akd-eyebrow-font-size:16px;--e-global-typography-akd-eyebrow-font-weight:600;--e-global-typography-akd-eyebrow-text-transform:uppercase;--e-global-typography-akd-eyebrow-letter-spacing:1.3px;--e-global-typography-akd-price-font-family:"Inter";--e-global-typography-akd-price-font-size:18px;--e-global-typography-akd-price-font-weight:700;color:var( --e-global-color-text );font-family:var( --e-global-typography-text-font-family ), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-weight:var( --e-global-typography-text-font-weight );line-height:var( --e-global-typography-text-line-height );}.elementor-kit-5 button,.elementor-kit-5 input[type="button"],.elementor-kit-5 input[type="submit"],.elementor-kit-5 .elementor-button{background-color:var( --e-global-color-primary );font-family:var( --e-global-typography-accent-font-family ), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:var( --e-global-typography-accent-font-size );font-weight:var( --e-global-typography-accent-font-weight );color:var( --e-global-color-akd-white );border-radius:12px 12px 12px 12px;padding:12px 28px 12px 28px;}.elementor-kit-5 button:hover,.elementor-kit-5 button:focus,.elementor-kit-5 input[type="button"]:hover,.elementor-kit-5 input[type="button"]:focus,.elementor-kit-5 input[type="submit"]:hover,.elementor-kit-5 input[type="submit"]:focus,.elementor-kit-5 .elementor-button:hover,.elementor-kit-5 .elementor-button:focus{background-color:var( --e-global-color-secondary );color:var( --e-global-color-akd-white );}.elementor-kit-5 a{color:var( --e-global-color-primary );}.elementor-kit-5 a:hover{color:var( --e-global-color-secondary );}.elementor-kit-5 h1{color:var( --e-global-color-text );font-family:var( --e-global-typography-primary-font-family ), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-weight:var( --e-global-typography-primary-font-weight );line-height:var( --e-global-typography-primary-line-height );}.elementor-kit-5 h2{color:var( --e-global-color-text );font-family:var( --e-global-typography-akd-h2-font-family ), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:var( --e-global-typography-akd-h2-font-size );font-weight:var( --e-global-typography-akd-h2-font-weight );line-height:var( --e-global-typography-akd-h2-line-height );}.elementor-kit-5 h3{color:var( --e-global-color-text );font-family:var( --e-global-typography-akd-h3-font-family ), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:var( --e-global-typography-akd-h3-font-size );font-weight:var( --e-global-typography-akd-h3-font-weight );line-height:var( --e-global-typography-akd-h3-line-height );}.elementor-kit-5 h4{color:var( --e-global-color-text );font-family:var( --e-global-typography-secondary-font-family ), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-weight:var( --e-global-typography-secondary-font-weight );line-height:var( --e-global-typography-secondary-line-height );}.elementor-section.elementor-section-boxed > .elementor-container{max-width:1160px;}.e-con{--container-max-width:1160px;--container-default-padding-top:0px;--container-default-padding-right:40px;--container-default-padding-bottom:0px;--container-default-padding-left:40px;}.elementor-widget:not(:last-child){--kit-widget-spacing:24px;}.elementor-element{--widgets-spacing:24px 24px;--widgets-spacing-row:24px;--widgets-spacing-column:24px;}{}h1.entry-title{display:var(--page-title-display);}.site-header .site-branding{flex-direction:column;align-items:stretch;}.site-header{padding-inline-end:0px;padding-inline-start:0px;}.site-footer .site-branding{flex-direction:column;align-items:stretch;}@media(max-width:1023px){.elementor-kit-5{--e-global-typography-akd-hero-font-size:44px;--e-global-typography-akd-h2-font-size:34px;--e-global-typography-akd-h3-font-size:22px;--e-global-typography-akd-lead-font-size:19px;line-height:var( --e-global-typography-text-line-height );}.elementor-kit-5 h1{line-height:var( --e-global-typography-primary-line-height );}.elementor-kit-5 h2{font-size:var( --e-global-typography-akd-h2-font-size );line-height:var( --e-global-typography-akd-h2-line-height );}.elementor-kit-5 h3{font-size:var( --e-global-typography-akd-h3-font-size );line-height:var( --e-global-typography-akd-h3-line-height );}.elementor-kit-5 h4{line-height:var( --e-global-typography-secondary-line-height );}.elementor-kit-5 button,.elementor-kit-5 input[type="button"],.elementor-kit-5 input[type="submit"],.elementor-kit-5 .elementor-button{font-size:var( --e-global-typography-accent-font-size );}.elementor-section.elementor-section-boxed > .elementor-container{max-width:1024px;}.e-con{--container-max-width:1024px;--container-default-padding-top:0px;--container-default-padding-right:32px;--container-default-padding-bottom:0px;--container-default-padding-left:32px;}}@media(max-width:767px){.elementor-kit-5{--e-global-typography-akd-hero-font-size:36px;--e-global-typography-akd-h2-font-size:28px;--e-global-typography-akd-h3-font-size:20px;--e-global-typography-akd-lead-font-size:18px;--e-global-typography-akd-body-font-size:16px;line-height:var( --e-global-typography-text-line-height );}.elementor-kit-5 h1{line-height:var( --e-global-typography-primary-line-height );}.elementor-kit-5 h2{font-size:var( --e-global-typography-akd-h2-font-size );line-height:var( --e-global-typography-akd-h2-line-height );}.elementor-kit-5 h3{font-size:var( --e-global-typography-akd-h3-font-size );line-height:var( --e-global-typography-akd-h3-line-height );}.elementor-kit-5 h4{line-height:var( --e-global-typography-secondary-line-height );}.elementor-kit-5 button,.elementor-kit-5 input[type="button"],.elementor-kit-5 input[type="submit"],.elementor-kit-5 .elementor-button{font-size:var( --e-global-typography-accent-font-size );}.elementor-section.elementor-section-boxed > .elementor-container{max-width:767px;}.e-con{--container-max-width:767px;--container-default-padding-top:0px;--container-default-padding-right:20px;--container-default-padding-bottom:0px;--container-default-padding-left:20px;}}
-/*# sourceURL=https://an-khang-dental.vercel.app/wp-content/uploads/elementor/css/post-5.css?ver=1796464128 */
+/*# sourceURL=https://an-khang-dental.vercel.app/wp-content/uploads/elementor/css/post-5.css?ver=1796617989 */
 </style>
 <link rel='stylesheet' id='akd-child-css' href='/wp-content/themes/akd-child/assets/css/main.css' media='all' />
 <style id="widget-heading-inline-css">
@@ -180,7 +412,7 @@ html{line-height:1.15;-webkit-text-size-adjust:100%}*,:after,:before{box-sizing:
 </style>
 <style id="elementor-post-36-inline-css">
 .elementor-36 .elementor-element.elementor-element-4b2477b{--display:flex;--flex-direction:column;--container-widget-width:100%;--container-widget-height:initial;--container-widget-flex-grow:0;--container-widget-align-self:initial;--flex-wrap-mobile:wrap;--gap:20px 20px;--row-gap:20px;--column-gap:20px;--padding-top:0px;--padding-bottom:0px;--padding-left:0px;--padding-right:0px;}.elementor-36 .elementor-element.elementor-element-c9ccade .elementor-heading-title{font-family:var( --e-global-typography-akd-h2-font-family ), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:var( --e-global-typography-akd-h2-font-size );font-weight:var( --e-global-typography-akd-h2-font-weight );line-height:var( --e-global-typography-akd-h2-line-height );color:var( --e-global-color-text );}.elementor-36 .elementor-element.elementor-element-09d8fbb{font-family:var( --e-global-typography-akd-body-font-family ), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:var( --e-global-typography-akd-body-font-size );font-weight:var( --e-global-typography-akd-body-font-weight );line-height:var( --e-global-typography-akd-body-line-height );color:var( --e-global-color-text );}.elementor-36 .elementor-element.elementor-element-df41acf .elementor-heading-title{font-family:var( --e-global-typography-akd-h2-font-family ), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:var( --e-global-typography-akd-h2-font-size );font-weight:var( --e-global-typography-akd-h2-font-weight );line-height:var( --e-global-typography-akd-h2-line-height );color:var( --e-global-color-text );}.elementor-36 .elementor-element.elementor-element-2e173a3 .elementor-heading-title{font-family:var( --e-global-typography-akd-h2-font-family ), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:var( --e-global-typography-akd-h2-font-size );font-weight:var( --e-global-typography-akd-h2-font-weight );line-height:var( --e-global-typography-akd-h2-line-height );color:var( --e-global-color-text );}.elementor-36 .elementor-element.elementor-element-dcc6418{font-family:var( --e-global-typography-akd-body-font-family ), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:var( --e-global-typography-akd-body-font-size );font-weight:var( --e-global-typography-akd-body-font-weight );line-height:var( --e-global-typography-akd-body-line-height );color:var( --e-global-color-text );}@media(max-width:1023px){.elementor-36 .elementor-element.elementor-element-c9ccade .elementor-heading-title{font-size:var( --e-global-typography-akd-h2-font-size );line-height:var( --e-global-typography-akd-h2-line-height );}.elementor-36 .elementor-element.elementor-element-09d8fbb{font-size:var( --e-global-typography-akd-body-font-size );line-height:var( --e-global-typography-akd-body-line-height );}.elementor-36 .elementor-element.elementor-element-df41acf .elementor-heading-title{font-size:var( --e-global-typography-akd-h2-font-size );line-height:var( --e-global-typography-akd-h2-line-height );}.elementor-36 .elementor-element.elementor-element-2e173a3 .elementor-heading-title{font-size:var( --e-global-typography-akd-h2-font-size );line-height:var( --e-global-typography-akd-h2-line-height );}.elementor-36 .elementor-element.elementor-element-dcc6418{font-size:var( --e-global-typography-akd-body-font-size );line-height:var( --e-global-typography-akd-body-line-height );}}@media(max-width:767px){.elementor-36 .elementor-element.elementor-element-c9ccade .elementor-heading-title{font-size:var( --e-global-typography-akd-h2-font-size );line-height:var( --e-global-typography-akd-h2-line-height );}.elementor-36 .elementor-element.elementor-element-09d8fbb{font-size:var( --e-global-typography-akd-body-font-size );line-height:var( --e-global-typography-akd-body-line-height );}.elementor-36 .elementor-element.elementor-element-df41acf .elementor-heading-title{font-size:var( --e-global-typography-akd-h2-font-size );line-height:var( --e-global-typography-akd-h2-line-height );}.elementor-36 .elementor-element.elementor-element-2e173a3 .elementor-heading-title{font-size:var( --e-global-typography-akd-h2-font-size );line-height:var( --e-global-typography-akd-h2-line-height );}.elementor-36 .elementor-element.elementor-element-dcc6418{font-size:var( --e-global-typography-akd-body-font-size );line-height:var( --e-global-typography-akd-body-line-height );}}
-/*# sourceURL=https://an-khang-dental.vercel.app/wp-content/uploads/elementor/css/post-36.css?ver=1796466616 */
+/*# sourceURL=https://an-khang-dental.vercel.app/wp-content/uploads/elementor/css/post-36.css?ver=1796620766 */
 </style>
 <style id="base-desktop-inline-css">
 .elementor .e-div-block-base{min-width:30px;padding:10px;display:block;}.elementor .e-flexbox-base{padding:10px;display:flex;flex-direction:row;}.elementor .e-grid-base{column-gap:20px;padding:10px;display:grid;row-gap:20px;grid-template-columns:repeat(3, 1fr);grid-template-rows:repeat(2, 1fr);}.elementor .e-tabs-base{padding-block-start:0px;display:flex;flex-direction:column;gap:30px;}.elementor .e-tabs-menu-base{display:flex;justify-content:center;}.elementor .e-tab-base{width:160px;color:#0C0D0E;cursor:pointer;padding:8px;border-width:2px;border-color:#E0E0E0;border-style:solid;background-color:#FFFFFF;display:block;}.elementor .e-tab-base.e--selected{border-color:#0C0D0E;outline-width:0px;}.elementor .e-tab-base:focus{border-color:#0C0D0E;outline-width:0px;}.elementor .e-tab-base:hover,.elementor .e-tab-base:focus-visible{background-color:#E0E0E0;}.elementor .e-tabs-content-area-base{display:block;}.elementor .e-tab-content-base{min-width:30px;padding:10px;display:block;}.elementor .e-list-base{padding:0px;display:flex;flex-direction:column;}.elementor .e-list-item-base{display:flex;flex-direction:row;gap:8px;}.elementor .e-list-item-marker-base{width:auto;height:1lh;display:flex;align-items:center;}.elementor .e-list-item-content-base{flex:1 1 auto;}.elementor .e-accordion-base{padding:0px;display:flex;flex-direction:column;}.elementor .e-accordion-item-base{padding:0px;display:block;}.elementor .e-accordion-item-header-base{cursor:pointer;padding:10px;display:flex;gap:8px;justify-content:space-between;align-items:center;}.elementor .e-accordion-item-title-base{padding:0px;}.elementor .e-accordion-item-icon-base{width:200px;height:20px;padding:0px;display:inline-flex;flex:0 0 auto;justify-content:flex-end;align-items:center;}.elementor .e-accordion-item-icon-open-base{width:200px;height:20px;padding:0px;display:inline-flex;flex:0 0 auto;justify-content:flex-end;align-items:center;}.elementor .e-accordion-item-content-base{min-width:30px;padding:10px;display:block;}.elementor .e-background-video-base{width:100%;overflow:hidden;position:relative;padding:10px;display:flex;flex-direction:column;}.elementor .e-background-video-content-base{width:100%;position:relative;z-index:1;padding:0px;display:flex;flex-direction:column;flex:1 1 auto;}.elementor .e-background-video-controls-base{width:auto;position:absolute;inset-inline-end:20px;inset-block-end:20px;z-index:2;display:flex;gap:8px;}.elementor .e-background-video-play-base{cursor:pointer;padding:8px;border-style:none;background-color:transparent;display:inline-flex;justify-content:center;align-items:center;}.elementor .e-background-video-pause-base{cursor:pointer;padding:8px;border-style:none;background-color:transparent;display:inline-flex;justify-content:center;align-items:center;}.elementor .e-form-base{display:block;}.elementor .e-collection-loop-base{display:block;}.elementor .e-carousel-base{display:block;}.elementor .e-heading-base{margin:0px;}.elementor .e-heading-link-base{all:unset;cursor:pointer;}.elementor .e-image-link-base{width:fit-content;all:unset;cursor:pointer;display:inherit;}.elementor .e-image-base{display:block;}.elementor .e-paragraph-base{margin:0px;}.elementor .e-paragraph-link-base{all:unset;cursor:pointer;}.elementor .e-svg-base{display:inline-block;}.elementor .e-button-base{text-align:center;padding-block-start:12px;padding-block-end:12px;padding-inline-start:24px;padding-inline-end:24px;border-radius:2px;border-width:0px;background-color:#375EFB;display:inline-block;}.elementor .e-youtube-base{overflow:hidden;aspect-ratio:16/9;}.elementor .e-divider-base{width:100%;height:1px;border-width:0px;border-color:transparent;border-style:none;background-color:#000;}.elementor .e-self-hosted-video-base{max-width:100vw;aspect-ratio:16/9;display:inline-block;}.elementor .e-google-maps-base{width:100%;border-style:none;display:block;}
@@ -217,7 +449,7 @@ html{line-height:1.15;-webkit-text-size-adjust:100%}*,:after,:before{box-sizing:
 <link rel="apple-touch-icon" href="/wp-content/uploads/2026/12/akd-site-icon-180x180.png" />
 <meta name="msapplication-TileImage" content="/wp-content/uploads/2026/12/akd-site-icon-270x270.png" />
 </head>
-<body class="wp-singular akd_service-template-default single single-akd_service postid-36 wp-embed-responsive wp-theme-hello-elementor wp-child-theme-akd-child hello-elementor-default elementor-default elementor-kit-5 elementor-page elementor-page-36"><div role="note" style="background:#111;color:#fff;font:14px/1.5 system-ui,sans-serif;padding:8px 16px;text-align:center">Static preview – cart, checkout, forms, comments and search run only in the full WordPress build (see the demo video in the README).</div>
+<body class="wp-singular akd_service-template-default single single-akd_service postid-36 wp-embed-responsive wp-theme-hello-elementor wp-child-theme-akd-child hello-elementor-default elementor-default elementor-kit-5 elementor-page elementor-page-36">
 <a class="akd-skip" href="#main">Skip to content</a>
 <div class="akd-topbar">
 	<div class="akd-wrap">
@@ -360,8 +592,8 @@ html{line-height:1.15;-webkit-text-size-adjust:100%}*,:after,:before{box-sizing:
 			<h2 id="akd-book-title">Book this service</h2>
 				<p class="akd-form-intro">Takes about a minute. We will contact you to confirm your time.</p>
 		<form class="akd-form" id="akd-booking-form" action="/wp-admin/admin-post.php" method="post" novalidate aria-labelledby="akd-book-title">
-		<div id="akd-book-status" class="akd-status" role="status" aria-live="polite" tabindex="-1"></div><input type="hidden" name="action" value="akd_core_booking"><input type="hidden" id="_akd_nonce" name="_akd_nonce" value="19ff5d9991" /><input type="hidden" name="akd_return" value="/services/dental-implants/"><input type="hidden" name="akd_inst" value="1"><input type="hidden" name="akd_ts" value=""><div class="akd-hp" aria-hidden="true"><label for="akd-book-website">Leave this field empty</label><input type="text" id="akd-book-website" name="akd_website" value="" tabindex="-1" autocomplete="off"></div>		<div class="akd-form-grid akd-form-grid--2">
-			<div class="akd-field"><label for="akd-book-name">Full name <span class="akd-req">(required)</span></label><input class="akd-input" type="text" id="akd-book-name" name="name" value="" autocomplete="name" minlength="2" maxlength="80" required></div><div class="akd-field"><label for="akd-book-email">Email <span class="akd-req">(required)</span></label><input class="akd-input" type="email" id="akd-book-email" name="email" value="" autocomplete="email" maxlength="100" required></div><div class="akd-field"><label for="akd-book-phone">Phone <span class="akd-req">(required)</span></label><input class="akd-input" type="tel" id="akd-book-phone" name="phone" value="" autocomplete="tel" inputmode="tel" maxlength="25" pattern="[0-9()+.\- ]{10,25}" required aria-describedby="akd-book-phone-hint"><p class="akd-hint" id="akd-book-phone-hint">US number, for example (415) 555-0132.</p></div><div class="akd-field"><label for="akd-book-preferred-date">Preferred date <span class="akd-req">(required)</span></label><input class="akd-input" type="date" id="akd-book-preferred-date" name="preferred_date" value="" min="2026-12-06" max="2027-06-05" required aria-describedby="akd-book-preferred-date-hint"><p class="akd-hint" id="akd-book-preferred-date-hint">We are open Monday to Saturday.</p></div><div class="akd-field akd-full"><label for="akd-book-service">Service <span class="akd-req">(required)</span></label><select class="akd-input" id="akd-book-service" name="service" required><option value="">Select a service</option><option value="check-up-cleaning" data-price="95">Check-up &amp; Cleaning</option><option value="teeth-whitening" data-price="350">Teeth Whitening</option><option value="braces-aligners" data-price="4800">Braces &amp; Aligners</option><option value="dental-implants" selected='selected' data-price="3200">Dental Implants</option><option value="fillings-crowns" data-price="180">Fillings &amp; Crowns</option><option value="emergency-care" data-price="120">Emergency Care</option></select></div>			<div class="akd-full">
+		<div id="akd-book-status" class="akd-status" role="status" aria-live="polite" tabindex="-1"></div><input type="hidden" name="action" value="akd_core_booking"><input type="hidden" id="_akd_nonce" name="_akd_nonce" value="c60c0bca9e" /><input type="hidden" name="akd_return" value="/services/dental-implants/"><input type="hidden" name="akd_inst" value="1"><input type="hidden" name="akd_ts" value=""><div class="akd-hp" aria-hidden="true"><label for="akd-book-website">Leave this field empty</label><input type="text" id="akd-book-website" name="akd_website" value="" tabindex="-1" autocomplete="off"></div>		<div class="akd-form-grid akd-form-grid--2">
+			<div class="akd-field"><label for="akd-book-name">Full name <span class="akd-req">(required)</span></label><input class="akd-input" type="text" id="akd-book-name" name="name" value="" autocomplete="name" minlength="2" maxlength="80" required></div><div class="akd-field"><label for="akd-book-email">Email <span class="akd-req">(required)</span></label><input class="akd-input" type="email" id="akd-book-email" name="email" value="" autocomplete="email" maxlength="100" required></div><div class="akd-field"><label for="akd-book-phone">Phone <span class="akd-req">(required)</span></label><input class="akd-input" type="tel" id="akd-book-phone" name="phone" value="" autocomplete="tel" inputmode="tel" maxlength="25" pattern="[0-9()+.\- ]{10,25}" required aria-describedby="akd-book-phone-hint"><p class="akd-hint" id="akd-book-phone-hint">US number, for example (415) 555-0132.</p></div><div class="akd-field"><label for="akd-book-preferred-date">Preferred date <span class="akd-req">(required)</span></label><input class="akd-input" type="date" id="akd-book-preferred-date" name="preferred_date" value="" min="2026-12-07" max="2027-06-06" data-akd-fc-closed-days="0" required aria-describedby="akd-book-preferred-date-hint"><p class="akd-hint" id="akd-book-preferred-date-hint">We are open Monday to Saturday.</p></div><div class="akd-field akd-full"><label for="akd-book-service">Service <span class="akd-req">(required)</span></label><select class="akd-input" id="akd-book-service" name="service" required><option value="">Select a service</option><option value="check-up-cleaning" data-price="95">Check-up &amp; Cleaning</option><option value="teeth-whitening" data-price="350">Teeth Whitening</option><option value="braces-aligners" data-price="4800">Braces &amp; Aligners</option><option value="dental-implants" selected='selected' data-price="3200">Dental Implants</option><option value="fillings-crowns" data-price="180">Fillings &amp; Crowns</option><option value="emergency-care" data-price="120">Emergency Care</option></select></div>			<div class="akd-full">
 				<p class="akd-estimate">
 					<svg class="akd-icon" viewbox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z" /><circle cx="7.5" cy="7.5" r=".5" /></svg>					<span id="akd-book-estimate" aria-live="polite" data-template="Starting from %s – final price confirmed after your exam." data-empty="Choose a service to see its starting price.">Starting from $3,200 – final price confirmed after your exam.</span>
 				</p>
@@ -458,7 +690,7 @@ html{line-height:1.15;-webkit-text-size-adjust:100%}*,:after,:before{box-sizing:
 			<h2 class="akd-footer__title">Dental tips in your inbox</h2>
 			<div class="akd-newsletter akd-newsletter--dark" id="akd-newsletter">
 	<form class="akd-newsletter__form" id="akd-newsletter-form" action="/wp-admin/admin-post.php" method="post" novalidate>
-		<input type="hidden" name="action" value="akd_core_subscribe"><input type="hidden" id="_akd_nonce" name="_akd_nonce" value="6e0db97c84" /><input type="hidden" name="akd_return" value="/services/dental-implants/"><input type="hidden" name="akd_inst" value="1"><input type="hidden" name="akd_ts" value=""><div class="akd-hp" aria-hidden="true"><label for="akd-nl-website">Leave this field empty</label><input type="text" id="akd-nl-website" name="akd_website" value="" tabindex="-1" autocomplete="off"></div>		<label class="akd-one-row-label" for="akd-nl-email">Email address<span class="akd-sr-only"> (required)</span></label>
+		<input type="hidden" name="action" value="akd_core_subscribe"><input type="hidden" id="_akd_nonce" name="_akd_nonce" value="e961396baf" /><input type="hidden" name="akd_return" value="/services/dental-implants/"><input type="hidden" name="akd_inst" value="1"><input type="hidden" name="akd_ts" value=""><div class="akd-hp" aria-hidden="true"><label for="akd-nl-website">Leave this field empty</label><input type="text" id="akd-nl-website" name="akd_website" value="" tabindex="-1" autocomplete="off"></div>		<label class="akd-one-row-label" for="akd-nl-email">Email address<span class="akd-sr-only"> (required)</span></label>
 		<div class="akd-one-row">
 			<input class="akd-input" type="email" id="akd-nl-email" name="email" value="" autocomplete="email" maxlength="100" required aria-describedby="akd-nl-note">
 			<button class="akd-btn" type="submit">Subscribe</button>
@@ -521,5 +753,10 @@ html{line-height:1.15;-webkit-text-size-adjust:100%}*,:after,:before{box-sizing:
 			</script>
 			<script data-wp-strategy="defer" defer id="akd-child-motion-js" src="/wp-content/themes/akd-child/assets/js/motion.js"></script>
 <script data-wp-strategy="defer" defer id="akd-core-booking-js" src="/wp-content/plugins/akd-core/assets/js/booking-form.js"></script>
+<script id="akd-core-form-controls-js-before">
+window.akdFormControls = {"dateOrder":"mdy","dateSeparator":"\/","weekStart":0,"popupHost":"main","i18n":{"placeholder":"MM\/DD\/YYYY","format":"Type the date as MM\/DD\/YYYY, or use the calendar button.","choose":"Choose date","change":"Change date, %s","dialog":"Choose date","prevMonth":"Previous month","nextMonth":"Next month","today":"Today","clear":"Clear"}};
+//# sourceURL=akd-core-form-controls-js-before
+</script>
+<script data-wp-strategy="defer" defer id="akd-core-form-controls-js" src="/wp-content/plugins/akd-core/assets/js/form-controls.js"></script>
 </body>
 </html>

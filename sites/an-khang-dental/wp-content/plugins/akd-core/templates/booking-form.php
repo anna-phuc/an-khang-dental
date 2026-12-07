@@ -102,8 +102,10 @@ $akd_template = __( 'Starting from %s – final price confirmed after your exam.
 					/* translators: %s: open days such as "Monday to Saturday" (from the opening hours). */
 					'hint'     => '' !== akd_core_open_days_text() ? sprintf( __( 'We are open %s.', 'akd' ), akd_core_open_days_text() ) : '',
 					'attrs'    => array(
-						'min' => $view['range']['min'],
-						'max' => $view['range']['max'],
+						'min'                     => $view['range']['min'],
+						'max'                     => $view['range']['max'],
+						// Closed weekdays for the date picker (form-controls.js); the server checks them again.
+						'data-akd-fc-closed-days' => '' !== akd_core_booking_closed_weekdays() ? akd_core_booking_closed_weekdays() : false,
 					),
 				)
 			);

@@ -513,6 +513,11 @@ function akd_core_form_field( $args ) {
 	$id     = $config['prefix'] . '-' . str_replace( '_', '-', $args['name'] );
 	$value  = is_scalar( $args['value'] ) ? (string) $args['value'] : '';
 
+	// Themed select / date picker on desktop (progressive enhancement, see akd_core_register_form_controls()).
+	if ( in_array( $args['type'], array( 'select', 'date' ), true ) ) {
+		akd_core_form_controls_enqueue();
+	}
+
 	$described = array();
 	if ( $args['error'] ) {
 		$described[] = $id . '-err';
@@ -1073,6 +1078,8 @@ function akd_core_register_form_assets() {
 	if ( apply_filters( 'akd_core_enqueue_form_styles', akd_core_page_has_form() ) ) {
 		wp_enqueue_style( 'akd-core-forms' );
 	}
+
+	akd_core_register_form_controls();
 }
 add_action( 'wp_enqueue_scripts', 'akd_core_register_form_assets' );
 
@@ -1080,9 +1087,10 @@ add_action( 'wp_enqueue_scripts', 'akd_core_register_form_assets' );
  * Whether the current singular page contains one of the form shortcodes (in the content or the
  * Elementor data) or is a service page (which always prints the booking form).
  *
+ * @param string[] $tags Shortcode tags to look for (default: every form).
  * @return bool
  */
-function akd_core_page_has_form() {
+function akd_core_page_has_form( $tags = array( 'akd_booking_form', 'akd_contact_form', 'akd_newsletter_form' ) ) {
 	if ( is_singular( 'akd_service' ) ) {
 		return true;
 	}
@@ -1096,7 +1104,111 @@ function akd_core_page_has_form() {
 	}
 	$haystack = $post->post_content . ' ' . (string) get_post_meta( $post->ID, '_elementor_data', true );
 
-	return false !== strpos( $haystack, '[akd_booking_form' ) || false !== strpos( $haystack, '[akd_contact_form' ) || false !== strpos( $haystack, '[akd_newsletter_form' );
+	foreach ( (array) $tags as $tag ) {
+		if ( false !== strpos( $haystack, '[' . $tag ) ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/*
+ * Themed select + date picker (assets/js/form-controls.js + assets/css/form-controls.css).
+ * Desktop with a fine pointer only; phones/tablets keep the native pickers (kept light by forms.css).
+ * Without JavaScript the native fields work as before. Docs: docs/form-controls-ux.md in the project root.
+ */
+
+/**
+ * Register the form-controls stylesheet and script. The stylesheet goes into <head> (small enough for
+ * core to inline it) on pages known to print a form with a select or a date field; the script and,
+ * anywhere else, the stylesheet are enqueued by akd_core_form_field() when such a field is printed.
+ *
+ * @return void
+ */
+function akd_core_register_form_controls() {
+	$css = AKD_CORE_DIR . 'assets/css/form-controls.css';
+	$js  = AKD_CORE_DIR . 'assets/js/form-controls.js';
+
+	wp_register_style(
+		'akd-core-form-controls',
+		plugins_url( 'assets/css/form-controls.css', AKD_CORE_FILE ),
+		array( 'akd-core-forms' ),
+		AKD_CORE_VERSION . '.' . ( file_exists( $css ) ? (string) filemtime( $css ) : '0' )
+	);
+	if ( file_exists( $css ) ) {
+		wp_style_add_data( 'akd-core-form-controls', 'path', $css );
+	}
+
+	wp_register_script(
+		'akd-core-form-controls',
+		plugins_url( 'assets/js/form-controls.js', AKD_CORE_FILE ),
+		array(),
+		AKD_CORE_VERSION . '.' . ( file_exists( $js ) ? (string) filemtime( $js ) : '0' ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+	wp_add_inline_script( 'akd-core-form-controls', 'window.akdFormControls = ' . wp_json_encode( akd_core_form_controls_config() ) . ';', 'before' );
+
+	/**
+	 * Whether to load the form-controls stylesheet in <head> on this page.
+	 *
+	 * @param bool $load Default: the page holds the booking or the contact form.
+	 */
+	if ( apply_filters( 'akd_core_enqueue_form_controls', akd_core_page_has_form( array( 'akd_booking_form', 'akd_contact_form' ) ) ) ) {
+		wp_enqueue_style( 'akd-core-form-controls' );
+	}
+}
+
+/**
+ * Settings and strings for form-controls.js (window.akdFormControls).
+ *
+ * @return array
+ */
+function akd_core_form_controls_config() {
+	$config = array(
+		// Typed / shown date: month, day, year with "/" (en_US); the submitted value is always YYYY-MM-DD.
+		'dateOrder'     => 'mdy',
+		'dateSeparator' => '/',
+		'weekStart'     => (int) get_option( 'start_of_week', 0 ),
+		// Popups stay inside <main> (axe "region"); <main> does not clip (no overflow:hidden / transform).
+		'popupHost'     => 'main',
+		'i18n'          => array(
+			'placeholder' => _x( 'MM/DD/YYYY', 'date field placeholder, same order as the typed date', 'akd' ),
+			'format'      => __( 'Type the date as MM/DD/YYYY, or use the calendar button.', 'akd' ),
+			'choose'      => __( 'Choose date', 'akd' ),
+			/* translators: %s: selected date such as "Monday, December 14, 2026". */
+			'change'      => __( 'Change date, %s', 'akd' ),
+			'dialog'      => __( 'Choose date', 'akd' ),
+			'prevMonth'   => __( 'Previous month', 'akd' ),
+			'nextMonth'   => __( 'Next month', 'akd' ),
+			'today'       => __( 'Today', 'akd' ),
+			'clear'       => __( 'Clear', 'akd' ),
+		),
+	);
+
+	/**
+	 * Filter the form-controls settings (date order mdy|dmy|ymd, separator, week start, strings).
+	 *
+	 * @param array $config Settings.
+	 */
+	return (array) apply_filters( 'akd_core_form_controls_config', $config );
+}
+
+/**
+ * Enqueue the form controls (called for every select/date field printed by akd_core_form_field()).
+ *
+ * @return void
+ */
+function akd_core_form_controls_enqueue() {
+	if ( wp_style_is( 'akd-core-form-controls', 'registered' ) && ! wp_style_is( 'akd-core-form-controls', 'enqueued' ) ) {
+		wp_enqueue_style( 'akd-core-form-controls' );
+	}
+	if ( wp_script_is( 'akd-core-form-controls', 'registered' ) && ! wp_script_is( 'akd-core-form-controls', 'enqueued' ) ) {
+		wp_enqueue_script( 'akd-core-form-controls' );
+	}
 }
 
 /**

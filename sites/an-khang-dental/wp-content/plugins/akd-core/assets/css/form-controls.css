@@ -1,0 +1,221 @@
+/* An Khang Dental – themed select + date picker (assets/js/form-controls.js). Desktop / fine pointer only;
+   touch devices keep the native pickers (light, see forms.css).
+   Porting: map the --akd-fc-* tokens below to the site's tokens and replace the `akd-` prefix in class
+   names (must match NS in form-controls.js). Several selectors repeat a class or add an attribute on
+   purpose: Hello Elementor's reset (`[tabindex]…:focus-visible`, `button:hover`, `table td`) and the
+   Elementor Kit (`.elementor-kit-N button…`) would otherwise win. */
+
+/* ---------- tokens (declared on the component roots so they follow the Elementor Global Colors
+   bridge on <body>; popups live in <body>) ---------- */
+.akd-fc-select,
+.akd-fc-date,
+.akd-fc-pop {
+	--akd-fc-accent: var(--akd-primary, #0A7C88);          /* selected day (white text on it: 4.9:1) */
+	--akd-fc-accent-strong: var(--akd-primary-dark, #07646E); /* check mark, selected option text, icons */
+	--akd-fc-on-accent: #fff;
+	--akd-fc-hover: var(--akd-tint, #E4F4F6);               /* hover / active option, hovered day */
+	--akd-fc-bg: var(--akd-bg, #fff);
+	--akd-fc-text: var(--akd-text, #12303A);
+	--akd-fc-muted: var(--akd-muted, #46606A);
+	--akd-fc-border: var(--akd-border, #D5E3E6);
+	--akd-fc-border-strong: var(--akd-border-strong, #6B868D);
+	--akd-fc-focus: var(--akd-focus, #1F5FBF);
+	--akd-fc-radius: var(--akd-r-input, 10px);
+	--akd-fc-radius-pop: var(--akd-r-card, 16px);
+	--akd-fc-shadow: var(--akd-shadow-lift, 0 14px 32px rgba(14, 42, 49, .14));
+	--akd-fc-font: var(--akd-font, system-ui, sans-serif);
+	--akd-fc-ease: var(--akd-ease, ease-out);
+	--akd-fc-z: 9990;
+	color-scheme: light;
+}
+
+/* ---------- A. select: wrapper, visible combobox, hidden native select ---------- */
+.akd-fc-select { position: relative; }
+.akd-fc-select > select.akd-fc-native {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	pointer-events: none;
+}
+.akd-fc-select > .akd-fc-select__button.akd-fc-select__button {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-height: 52px;
+	padding-right: 48px;
+	background: var(--akd-fc-bg);
+	color: var(--akd-fc-text);
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.akd-fc-select__value { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.akd-fc-select__button.is-placeholder .akd-fc-select__value { color: var(--akd-fc-muted); }
+/* Chevron in the text colour; turns over while the list is open. */
+.akd-fc-select__button::after {
+	content: "";
+	position: absolute;
+	right: 14px;
+	top: 50%;
+	width: 20px;
+	height: 20px;
+	margin-top: -10px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 20px 20px no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 20px 20px no-repeat;
+	transition: transform .15s var(--akd-fc-ease);
+}
+.akd-fc-select.is-open .akd-fc-select__button::after { transform: rotate(180deg); }
+/* Focus ring = the other fields' (3 px focus colour), on mouse focus too, like the inputs; the border
+   colour comes from forms.css (.akd-input:focus / invalid), as for the other fields. */
+.akd-fc-select > .akd-fc-select__button.akd-fc-select__button[role="combobox"][tabindex]:focus {
+	outline: 3px solid var(--akd-fc-focus);
+	outline-offset: 1px;
+	box-shadow: none;
+}
+.akd-fc-select > .akd-fc-select__button[aria-disabled="true"] { cursor: not-allowed; opacity: .6; }
+
+/* ---------- shared popup ---------- */
+.akd-fc-pop {
+	position: absolute;
+	z-index: var(--akd-fc-z);
+	box-sizing: border-box;
+	margin: 0;
+	background: var(--akd-fc-bg);
+	color: var(--akd-fc-text);
+	border: 1px solid var(--akd-fc-border);
+	border-radius: var(--akd-fc-radius);
+	box-shadow: var(--akd-fc-shadow);
+	font-family: var(--akd-fc-font);
+	font-size: 16px;
+	line-height: 1.4;
+	text-align: left;
+}
+.akd-fc-pop[hidden] { display: none; }
+/* Entry animation (re-runs every time the popup is shown, because it comes back from display:none). */
+.akd-fc-pop:not([hidden]) { animation: akd-fc-in .14s var(--akd-fc-ease); }
+.akd-fc-pop.is-above:not([hidden]) { animation-name: akd-fc-in-up; }
+@keyframes akd-fc-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes akd-fc-in-up { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- listbox ---------- */
+.akd-fc-listbox {
+	max-height: 320px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 6px;
+	outline: 0;
+}
+.akd-fc-option {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 10px 12px;
+	border-radius: 8px;
+	cursor: pointer;
+	color: var(--akd-fc-text);
+}
+.akd-fc-option__check { flex: none; width: 18px; height: 18px; }
+.akd-fc-option[aria-selected="true"] { font-weight: 600; color: var(--akd-fc-accent-strong); }
+.akd-fc-option[aria-selected="true"] .akd-fc-option__check {
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+}
+.akd-fc-option.is-placeholder { color: var(--akd-fc-muted); }
+/* Active option (mouse over it, or moved to with the keyboard): tinted; with the keyboard also ringed. */
+.akd-fc-option.is-active { background: var(--akd-fc-hover); }
+.akd-fc-listbox[data-input="keyboard"] .akd-fc-option.is-active { box-shadow: inset 0 0 0 2px var(--akd-fc-focus); }
+.akd-fc-option[aria-disabled="true"] { color: var(--akd-fc-muted); opacity: .55; cursor: not-allowed; background: none; }
+.akd-fc-group + .akd-fc-group,
+.akd-fc-option + .akd-fc-group { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--akd-fc-border); }
+.akd-fc-group__label { padding: 6px 12px; font-size: 14px; font-weight: 600; color: var(--akd-fc-muted); }
+
+/* ---------- B. date field ---------- */
+.akd-fc-date { position: relative; }
+.akd-fc-date > .akd-fc-date__input.akd-fc-date__input { padding-right: 56px; }
+.akd-fc-date > .akd-fc-date__input::placeholder { color: var(--akd-fc-muted); opacity: 1; }
+.akd-fc-date > button.akd-fc-date__toggle {
+	position: absolute;
+	top: 50%;
+	right: 4px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin: -22px 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--akd-fc-accent-strong);
+	transition: background-color .15s var(--akd-fc-ease);
+}
+.akd-fc-date > button.akd-fc-date__toggle:is(:hover, :focus) { background: var(--akd-fc-hover); color: var(--akd-fc-accent-strong); }
+.akd-fc-date > button.akd-fc-date__toggle:focus-visible { outline: 3px solid var(--akd-fc-focus); outline-offset: 0; box-shadow: none; }
+.akd-fc-date > button.akd-fc-date__toggle:disabled { opacity: .5; cursor: not-allowed; }
+.akd-fc-date svg,
+.akd-fc-dialog svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.akd-fc-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---------- date dialog ---------- */
+.akd-fc-dialog { width: 328px; max-width: calc(100vw - 16px); padding: 16px; border-radius: var(--akd-fc-radius-pop); overflow-y: auto; }
+.akd-fc-dialog__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.akd-fc-dialog .akd-fc-dialog__title { margin: 0; font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--akd-fc-text); text-align: center; flex: 1; }
+.akd-fc-dialog button.akd-fc-dialog__nav,
+.akd-fc-dialog button.akd-fc-dialog__link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 40px;
+	margin: 0;
+	border: 1px solid var(--akd-fc-border);
+	border-radius: 8px;
+	background: var(--akd-fc-bg);
+	color: var(--akd-fc-accent-strong);
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
+	transition: background-color .15s var(--akd-fc-ease), border-color .15s var(--akd-fc-ease);
+}
+.akd-fc-dialog button.akd-fc-dialog__nav { width: 40px; padding: 0; }
+.akd-fc-dialog button.akd-fc-dialog__link { min-width: 44px; padding: 0 14px; border-color: transparent; }
+.akd-fc-dialog button:is(.akd-fc-dialog__nav, .akd-fc-dialog__link):is(:hover, :focus) { background: var(--akd-fc-hover); border-color: var(--akd-fc-border); color: var(--akd-fc-accent-strong); }
+.akd-fc-dialog button:is(.akd-fc-dialog__nav, .akd-fc-dialog__link):focus-visible { outline: 3px solid var(--akd-fc-focus); outline-offset: 1px; box-shadow: none; }
+.akd-fc-dialog button.akd-fc-dialog__nav[aria-disabled="true"] { opacity: .4; cursor: not-allowed; background: var(--akd-fc-bg); }
+.akd-fc-dialog__foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--akd-fc-border); }
+
+/* Grid: 7 × 6 cells of 40 px. */
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid { width: 100%; margin: 0; border: 0; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font-size: 15px; background: none; }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid :is(th, td) { padding: 0; border: 0; background: none; line-height: 40px; height: 40px; text-align: center; vertical-align: middle; }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid th { font-size: 13px; font-weight: 600; line-height: 32px; height: 32px; color: var(--akd-fc-muted); }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[data-date] { border-radius: 8px; cursor: pointer; color: var(--akd-fc-text); }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[data-date]:hover { background: var(--akd-fc-hover); }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[aria-current="date"] { font-weight: 700; box-shadow: inset 0 0 0 2px var(--akd-fc-accent); }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[aria-disabled="true"] { color: var(--akd-fc-muted); opacity: .5; text-decoration: line-through; cursor: not-allowed; background: none; }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[aria-selected="true"] { background: var(--akd-fc-accent); color: var(--akd-fc-on-accent); font-weight: 700; }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[aria-selected="true"][aria-current="date"] { box-shadow: inset 0 0 0 2px var(--akd-fc-accent), inset 0 0 0 4px var(--akd-fc-on-accent); }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[tabindex]:focus { outline: 0; box-shadow: none; }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[tabindex]:focus-visible { outline: 3px solid var(--akd-fc-focus); outline-offset: 1px; position: relative; z-index: 1; }
+.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[aria-current="date"][tabindex]:focus-visible { box-shadow: inset 0 0 0 2px var(--akd-fc-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+	.akd-fc-pop:not([hidden]),
+	.akd-fc-pop.is-above:not([hidden]) { animation: none; }
+	.akd-fc-select__button::after,
+	.akd-fc-date > button.akd-fc-date__toggle,
+	.akd-fc-dialog button { transition: none; }
+}
+
+@media (forced-colors: active) {
+	.akd-fc-option.is-active,
+	.akd-fc-dialog table.akd-fc-grid.akd-fc-grid td[aria-selected="true"] { outline: 2px solid Highlight; }
+	.akd-fc-select__button::after,
+	.akd-fc-option[aria-selected="true"] .akd-fc-option__check { background: CanvasText; }
+}

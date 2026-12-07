@@ -267,11 +267,10 @@ Problem, approach, hand-written parts and measured results: [`docs/CASE-STUDY.md
 | --- | --- | --- |
 | Lighthouse mobile, Home | Performance 97 · Accessibility 100 · Best Practices 100 · SEO 100 · LCP 2.4 s · CLS 0 | Local WordPress, 2026-12-05 (after the final footer fixes) |
 | Lighthouse mobile, Dental Implants | 98 · 100 · 100 · 100 · LCP 2.18 s · CLS 0 | Local WordPress, QA round 2 |
-| PageSpeed Insights (mobile) | [measure after deploy] | Public static copy on Vercel |
 | Playwright (Chrome, 4 viewports, no form submissions) | 157 passed, 0 failed | Local, after the review fixes |
 | PHP_CodeSniffer (WordPress + PHPCompatibilityWP) | 0 errors, 0 warnings | `akd-child` + `akd-core` |
 
-- Static copy: [link added after deploy] · Demo video of the full WordPress site: [link added after recording]
+- Static preview (Vercel): https://an-khang-dental.vercel.app/ – pages and content only; the booking, contact and newsletter forms and the site search run in the full WordPress build (see *Run it locally* in the [repository README](../../README.md)).
 
 ## Image credits
 

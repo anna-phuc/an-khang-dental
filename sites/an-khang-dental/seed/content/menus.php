@@ -2,7 +2,7 @@
 /**
  * T13 – menus. "Main menu" at `menu-1` (Hello Elementor): Home, Services (+ the three service
  * pages), Pricing, Our Team, About, News, Contact. "Footer menu" at `footer` (akd-child):
- * About this project, Privacy Policy, Contact.
+ * About this project, Privacy Policy, Book an appointment (R5), Contact.
  * Idempotent: a menu is created only if missing; an item is added only if the menu does not
  * already link to that object; order and labels are updated in place. Nothing is deleted.
  *
@@ -96,7 +96,8 @@ akd_seed_menu_item( $akd_main, 'page', 'contact', 'Contact', 10 );
 $akd_footer = akd_seed_menu( 'Footer menu' );
 akd_seed_menu_item( $akd_footer, 'page', 'about-this-project', 'About this project', 1 );
 akd_seed_menu_item( $akd_footer, 'page', 'privacy-policy', 'Privacy Policy', 2 );
-akd_seed_menu_item( $akd_footer, 'page', 'contact', 'Contact', 3 );
+akd_seed_menu_item( $akd_footer, 'page', 'book-appointment', 'Book an appointment', 3 );
+akd_seed_menu_item( $akd_footer, 'page', 'contact', 'Contact', 4 );
 
 $akd_locations = (array) get_theme_mod( 'nav_menu_locations', array() );
 if ( ( $akd_locations['menu-1'] ?? 0 ) !== $akd_main || ( $akd_locations['footer'] ?? 0 ) !== $akd_footer ) {

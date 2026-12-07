@@ -27,7 +27,7 @@ if ( function_exists( 'akd_c_section' ) ) {
  * ------------------------------------------------------------------------------------------- */
 
 /**
- * Root-relative URL for a path on this site ("/contact/#book"), so links survive a host change
+ * Root-relative URL for a path on this site ("/book-appointment/"), so links survive a host change
  * and the static export.
  *
  * @param string $path Path.
@@ -35,6 +35,17 @@ if ( function_exists( 'akd_c_section' ) ) {
  */
 function akd_c_url( $path ) {
 	return '/' . ltrim( $path, '/' );
+}
+
+/**
+ * Root-relative link to the booking page (/book-appointment/, R5), optionally with a preselected
+ * service. Every "Book …" button and card link uses this (the Contact page no longer holds the form).
+ *
+ * @param string $service Service key ('' for none).
+ * @return string
+ */
+function akd_c_book_url( $service = '' ) {
+	return akd_c_url( 'book-appointment/' . ( '' !== $service ? '?service=' . rawurlencode( $service ) : '' ) );
 }
 
 /**
@@ -303,6 +314,83 @@ function akd_c_shortcode( $key, $shortcode ) {
 }
 
 /**
+ * White static card (border, radius 16, padding 28 / 20 on phones) used in the Contact and booking
+ * page asides.
+ *
+ * @param string $key      Key.
+ * @param array  $children Children.
+ * @param string $bg       Background Global Color id.
+ * @param string $border   Border Global Color id.
+ * @return array
+ */
+function akd_c_static_card( $key, array $children, $bg = 'akd-white', $border = 'akd-border' ) {
+	return akd_c_box(
+		$key,
+		$children,
+		array(
+			'flex_gap'              => akd_seed_gap( 16 ),
+			'padding'               => akd_seed_dims( 28 ),
+			'padding_mobile'        => akd_seed_dims( 20 ),
+			'css_classes'           => 'akd-card akd-card--static',
+			'background_background' => 'classic',
+			'border_border'         => 'solid',
+			'border_width'          => akd_seed_dims( 1 ),
+			'border_radius'         => akd_seed_dims( 16 ),
+			'__globals__'           => array(
+				'background_color' => akd_seed_color( $bg ),
+				'border_color'     => akd_seed_color( $border ),
+			),
+		)
+	);
+}
+
+/**
+ * "Clinic details" card: address, phone, email ([akd_clinic_info]) and opening hours ([akd_hours]),
+ * from Settings → An Khang Dental settings.
+ *
+ * @param string $key Key (e.g. "contact/details").
+ * @return array
+ */
+function akd_c_clinic_details( $key ) {
+	return akd_c_static_card(
+		$key,
+		array(
+			akd_c_heading( $key . '/h2', 'Clinic details', 'h2', 'akd-h3', 'text' ),
+			akd_c_shortcode( $key . '/info', '[akd_clinic_info]' ),
+			akd_c_heading( $key . '/hours-h', 'Opening hours', 'h3', 'secondary', 'text', array( '_css_classes' => 'akd-h-sm' ) ),
+			akd_c_shortcode( $key . '/hours', '[akd_hours]' ),
+		)
+	);
+}
+
+/**
+ * Two-column page body used by Contact and Book an appointment: main column (form) + 380 px aside
+ * from 1024 px, one column below.
+ *
+ * @param string $key   Key.
+ * @param array  $main  Main column box.
+ * @param array  $aside Aside box.
+ * @return array
+ */
+function akd_c_form_grid( $key, array $main, array $aside ) {
+	return akd_seed_container(
+		$key,
+		array(
+			'container_type'           => 'grid',
+			'grid_columns_grid'        => array( 'unit' => 'custom', 'size' => 'minmax(0, 1fr) 380px', 'sizes' => array() ),
+			'grid_columns_grid_tablet' => array( 'unit' => 'fr', 'size' => 1, 'sizes' => array() ),
+			'grid_columns_grid_mobile' => array( 'unit' => 'fr', 'size' => 1, 'sizes' => array() ),
+			'grid_rows_grid'           => array( 'unit' => 'custom', 'size' => 'auto', 'sizes' => array() ),
+			'grid_gaps'                => array( 'unit' => 'px', 'column' => '48', 'row' => '32', 'isLinked' => false ),
+			'grid_align_items'         => 'start',
+			'css_classes'              => 'akd-grid akd-contact-grid',
+		),
+		array( $main, $aside ),
+		true
+	);
+}
+
+/**
  * Card icon widget (akd-core): icon tile of a card.
  *
  * @param string $key  Key.
@@ -543,7 +631,7 @@ function akd_c_service_cards() {
 			'title' => 'Check-up &amp; Cleaning',
 			'desc'  => 'A thorough exam, digital X-rays when needed, and a gentle professional cleaning.',
 			'service' => 'check-up-cleaning',
-			'links' => array( array( 'Book a check-up', akd_c_url( 'contact/?service=check-up-cleaning#book' ), 'arrow-right' ) ),
+			'links' => array( array( 'Book a check-up', akd_c_book_url( 'check-up-cleaning' ), 'arrow-right' ) ),
 		),
 		'teeth-whitening'   => array(
 			'icon'  => 'sparkles',
@@ -571,7 +659,7 @@ function akd_c_service_cards() {
 			'title' => 'Fillings &amp; Crowns',
 			'desc'  => 'Tooth-coloured fillings and custom crowns that restore strength and shape.',
 			'service' => 'fillings-crowns',
-			'links' => array( array( 'Book fillings &amp; crowns', akd_c_url( 'contact/?service=fillings-crowns#book' ), 'arrow-right' ) ),
+			'links' => array( array( 'Book fillings &amp; crowns', akd_c_book_url( 'fillings-crowns' ), 'arrow-right' ) ),
 		),
 		'emergency-care'    => array(
 			'icon'  => 'emergency',
@@ -581,7 +669,7 @@ function akd_c_service_cards() {
 			'chip'  => 'Same-day when possible',
 			'links' => array(
 				array( 'Call {phone}', 'phone', 'phone' ),
-				array( 'or request a visit', akd_c_url( 'contact/?service=emergency-care#book' ), 'arrow-right' ),
+				array( 'or request a visit', akd_c_book_url( 'emergency-care' ), 'arrow-right' ),
 			),
 		),
 	);
@@ -846,7 +934,7 @@ function akd_tpl_book_cta( $key, array $args ) {
 			'title'  => 'Ready for a visit that feels easy?',
 			'text'   => 'Tell us what you need and we will find a time that works, often within the same week.',
 			'button' => 'Book an appointment',
-			'url'    => akd_c_url( 'contact/#book' ),
+			'url'    => akd_c_book_url(),
 			'image'  => 0,
 		)
 	);

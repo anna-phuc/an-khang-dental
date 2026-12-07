@@ -33,8 +33,8 @@ wp eval-file "$SEED_DIR/content/settings.php"
 # 4) Five reusable Elementor templates + JSON export (T09); imports the seed images on first run
 wp eval-file "$SEED_DIR/elementor/templates.php"
 
-# 5) Pages built with the templates (T10–T13) and the three services (T12)
-for page in home services pricing services-detail our-team about contact about-this-project privacy-policy; do
+# 5) Pages built with the templates (T10–T13), the three services (T12) and Book an appointment (R5)
+for page in home services pricing services-detail our-team about contact book-appointment about-this-project privacy-policy; do
   wp eval-file "$SEED_DIR/elementor/pages/$page.php"
 done
 

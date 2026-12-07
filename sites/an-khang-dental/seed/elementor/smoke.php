@@ -49,7 +49,7 @@ $akd_elements = array(
 				array(
 					'text'        => 'Book an appointment',
 					'link'        => array(
-						'url'         => '/contact/#book',
+						'url'         => '/book-appointment/',
 						'is_external' => '',
 						'nofollow'    => '',
 					),

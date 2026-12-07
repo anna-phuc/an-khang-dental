@@ -34,6 +34,7 @@ require_once AKD_CORE_DIR . 'includes/price-tokens.php';
 require_once AKD_CORE_DIR . 'includes/form-booking.php';
 require_once AKD_CORE_DIR . 'includes/form-contact.php';
 require_once AKD_CORE_DIR . 'includes/form-newsletter.php';
+require_once AKD_CORE_DIR . 'includes/static-demo.php';
 require_once AKD_CORE_DIR . 'includes/seo.php';
 require_once AKD_CORE_DIR . 'includes/seo-fields.php';
 require_once AKD_CORE_DIR . 'includes/elementor.php';

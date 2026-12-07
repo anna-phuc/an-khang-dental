@@ -38,7 +38,7 @@ function akd_child_setting( $key, $fallback = '' ) {
  * @param string $fallback_path Site path used while akd-core is inactive.
  * @return string Raw URL (escape on output).
  */
-function akd_child_setting_url( $key, $fallback_path = '/contact/#book' ) {
+function akd_child_setting_url( $key, $fallback_path = '/book-appointment/' ) {
 	return function_exists( 'akd_core_setting_url' ) ? akd_core_setting_url( $key ) : home_url( $fallback_path );
 }
 
@@ -225,7 +225,9 @@ function akd_child_actionbar_cta() {
 			'icon'  => 'calendar-check',
 		);
 	}
-	if ( is_page( 'contact' ) && $info ) {
+	// On the booking page the form is the page itself: offer a call instead.
+	$booking_path = function_exists( 'akd_core_booking_page_path' ) ? akd_core_booking_page_path() : 'book-appointment';
+	if ( is_page( $booking_path ) && $info ) {
 		return array(
 			'label' => __( 'Call us', 'akd' ),
 			'url'   => 'tel:' . $info['phone_e164'],

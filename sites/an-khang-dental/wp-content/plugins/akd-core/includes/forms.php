@@ -1,15 +1,22 @@
 <?php
 /**
- * Shared form plumbing for the booking, contact and newsletter forms.
+ * Shared form plumbing for the booking, contact and newsletter forms (each form has its own file:
+ * includes/form-booking.php + templates/booking-form.php, includes/form-contact.php +
+ * templates/contact-form.php, includes/form-newsletter.php + templates/newsletter-form.php).
  *
  * Flow: the form posts to admin-post.php → akd_core_form_guard() checks, in this order, the nonce,
- * the honeypot, the HMAC-signed time stamp (forged / older than 2 h / sent in under 3 s) – nothing
- * is stored for a request that fails any of these (RV-202). The stamp field is printed empty (pages
- * come from the page cache) and filled by assets/js/form-stamp.js from an uncached endpoint (QC-LK-005) → the handler validates → on errors the
- * entered values travel in a short-lived, read-once transient (size- and count-limited) → on success
- * the rate limit is checked, one private `akd_inquiry` is stored, the admin is emailed with wp_mail()
- * and the counter is bumped → Post/Redirect/Get back to the page with `akd_status=sent|error` and the
- * form's #anchor.
+ * the honeypot, line breaks in one-line fields (header injection), the HMAC-signed time stamp
+ * (forged / older than 2 h / sent in under 3 s) – nothing is stored for a request that fails any of
+ * these (RV-202). The stamp field is printed empty (pages come from the page cache) and filled by
+ * assets/js/form-stamp.js from an uncached endpoint (QC-LK-005) → akd_core_form_check_content()
+ * drops messages with many links or odd characters → the handler validates → on errors the entered
+ * values travel in a short-lived, read-once transient (size- and count-limited) → on success the
+ * rate limit (hashed IP, transient) is checked, one private `akd_inquiry` is stored, the admin is
+ * emailed with wp_mail() and the counter is bumped → Post/Redirect/Get back to the page with
+ * `akd_status=sent|error` and the form's #anchor.
+ * A request that looks like a bot (honeypot, forged stamp, too fast, header injection, spam content)
+ * gets the same generic thank-you as a real one and is written to the internal block log
+ * (akd_core_form_log_block(), Inquiries → Blocked submissions); nothing else is stored.
  * Every POST/GET value is type-checked before it is sanitized (akd_core_post(), akd_core_get(), RV-201).
  *
  * @package Akd_Core
@@ -134,8 +141,27 @@ function akd_core_post( $key, $sanitize = 'sanitize_text_field' ) {
 		return '';
 	}
 
+	// Longer than any field allows: cut before sanitizing so a huge value costs nothing (validation then rejects it).
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- see above; sanitized by $sanitize.
-	return (string) call_user_func( $sanitize, wp_unslash( (string) $_POST[ $key ] ) );
+	return (string) call_user_func( $sanitize, akd_core_cut( wp_unslash( (string) $_POST[ $key ] ), 20000 ) );
+}
+
+/**
+ * One single-value POST field as sent (unslashed, cut to 20,000 bytes), for the bot checks only:
+ * line breaks in one-line fields, links and odd characters are looked for before sanitizing removes
+ * them. The value is never stored, printed or emailed.
+ *
+ * @param string $key Field name.
+ * @return string '' when missing or not a scalar.
+ */
+function akd_core_post_raw( $key ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked in akd_core_form_guard(); this only reads.
+	if ( ! isset( $_POST[ $key ] ) || ! is_scalar( $_POST[ $key ] ) ) {
+		return '';
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- pattern checks only (see above), never output or stored.
+	return substr( wp_unslash( (string) $_POST[ $key ] ), 0, 20000 );
 }
 
 /**
@@ -236,6 +262,20 @@ function akd_core_form_current_url() {
 }
 
 /**
+ * Include a template from akd-core/templates with $view in scope.
+ *
+ * @param string $file Template file name.
+ * @param array  $view Variables for the template.
+ * @return void
+ */
+function akd_core_load_template( $file, $view ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $view is read by the included template.
+	$path = AKD_CORE_DIR . 'templates/' . basename( $file );
+	if ( is_readable( $path ) ) {
+		include $path;
+	}
+}
+
+/**
  * Small inline icon (decorative, stroke = currentColor).
  *
  * @param string $name alert|check|tag|calendar-check|info.
@@ -306,12 +346,18 @@ function akd_core_form_hidden_fields( $type, $instance = 1 ) {
 	// fills it from akd_core_ajax_stamp() once the page has loaded.
 	echo '<input type="hidden" name="akd_ts" value="">';
 
-	// Honeypot: hidden from people and screen readers, out of the tab order; bots tend to fill it.
+	// Honeypot: off-screen (forms.css .akd-hp), hidden from screen readers (aria-hidden), out of the tab order
+	// (tabindex -1, and `inert` where supported), no autofill; bots tend to fill it. Still submitted with the form.
 	printf(
-		'<div class="akd-hp" aria-hidden="true"><label for="%1$s-website">%2$s</label><input type="text" id="%1$s-website" name="akd_website" value="" tabindex="-1" autocomplete="off"></div>',
+		'<div class="akd-hp" aria-hidden="true" inert><label for="%1$s-website">%2$s</label><input type="text" id="%1$s-website" name="akd_website" value="" tabindex="-1" autocomplete="off"></div>',
 		esc_attr( $config['prefix'] ),
 		esc_html__( 'Leave this field empty', 'akd' )
 	);
+
+	// Static copy (no PHP): remember the form so the footer prints its demo templates (includes/static-demo.php).
+	if ( function_exists( 'wpp_is_static_export' ) && wpp_is_static_export() ) {
+		akd_core_static_demo_mark( $type, $instance );
+	}
 }
 
 /**
@@ -396,7 +442,6 @@ function akd_core_form_take_state( $token ) {
 function akd_core_form_error_codes() {
 	return array(
 		'expired' => __( 'Your session has expired. Please reload the page and send the form again.', 'akd' ),
-		'quick'   => __( 'That was quick! Please wait a few seconds and send the form again.', 'akd' ),
 		'limit'   => __( 'Too many attempts from your connection. Please wait ten minutes and try again, or call us.', 'akd' ),
 		'busy'    => __( 'The form is very busy right now. Please try again in a few minutes, or call us.', 'akd' ),
 	);
@@ -593,17 +638,28 @@ function akd_core_form_field( $args ) {
 	}
 
 	if ( $args['error'] ) {
-		printf(
-			'<p class="akd-field-error" id="%1$s">%2$s<span>%3$s</span></p>',
-			esc_attr( $id . '-err' ),
-			wp_kses( akd_core_icon( 'alert' ), akd_core_icon_kses() ),
-			esc_html( $args['error'] )
-		);
+		echo akd_core_form_error_html( $id . '-err', $args['error'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in akd_core_form_error_html().
 	}
 	if ( $args['hint'] && 'checkbox' !== $args['type'] ) {
 		printf( '<p class="akd-hint" id="%1$s">%2$s</p>', esc_attr( $id . '-hint' ), esc_html( $args['hint'] ) );
 	}
 	echo '</div>';
+}
+
+/**
+ * One field error line (also the template of the static copy's demo forms, see includes/static-demo.php).
+ *
+ * @param string $id      Element id ("<field id>-err").
+ * @param string $message Error message (plain text).
+ * @return string HTML.
+ */
+function akd_core_form_error_html( $id, $message ) {
+	return sprintf(
+		'<p class="akd-field-error" id="%1$s">%2$s<span>%3$s</span></p>',
+		esc_attr( $id ),
+		wp_kses( akd_core_icon( 'alert' ), akd_core_icon_kses() ),
+		esc_html( $message )
+	);
 }
 
 /**
@@ -939,17 +995,203 @@ function akd_core_rate_hit( $bucket = 'sent' ) {
 	set_transient( $key, $data, max( 1, $window - ( $now - (int) $data['start'] ) ) );
 }
 
+/*
+ * Bot defence: block log, silent block, content checks.
+ */
+
+/**
+ * Most entries kept in the block log (newest first).
+ */
+if ( ! defined( 'AKD_CORE_BLOCK_LOG_SIZE' ) ) {
+	define( 'AKD_CORE_BLOCK_LOG_SIZE', 100 );
+}
+
+/**
+ * Reasons a submission can be blocked, with an admin label.
+ *
+ * @return array<string,string>
+ */
+function akd_core_form_block_reasons() {
+	return array(
+		'honeypot'   => __( 'Hidden field filled (honeypot)', 'akd' ),
+		'stamp'      => __( 'Forged time stamp', 'akd' ),
+		'too-fast'   => __( 'Sent too fast after the page loaded', 'akd' ),
+		'header'     => __( 'Line break in a one-line field (email header injection)', 'akd' ),
+		'links'      => __( 'Too many links', 'akd' ),
+		'characters' => __( 'Unusual characters', 'akd' ),
+		'nonce'      => __( 'Invalid security token (shown: session expired)', 'akd' ),
+		'expired'    => __( 'Time stamp older than 2 hours (shown: session expired)', 'akd' ),
+		'rate'       => __( 'Too many submissions from one connection (shown: try again later)', 'akd' ),
+	);
+}
+
+/**
+ * Internal block log: option `akd_core_form_blocked` (not autoloaded, at most AKD_CORE_BLOCK_LOG_SIZE
+ * entries, oldest dropped). Each entry: time, form, reason and a 10-character hash of the visitor
+ * network – never the IP or anything the visitor typed. Shown in Inquiries → Blocked submissions.
+ *
+ * @param string $type   Form type.
+ * @param string $reason Key of akd_core_form_block_reasons().
+ * @return void
+ */
+function akd_core_form_log_block( $type, $reason ) {
+	$log = get_option( 'akd_core_form_blocked', array() );
+	$log = is_array( $log ) ? $log : array();
+
+	array_unshift(
+		$log,
+		array(
+			'time'   => time(),
+			'form'   => sanitize_key( $type ),
+			'reason' => sanitize_key( $reason ),
+			'net'    => substr( akd_core_hmac( 'akd_ip|' . akd_core_client_network( akd_core_client_ip() ) ), 0, 10 ),
+		)
+	);
+	update_option( 'akd_core_form_blocked', array_slice( $log, 0, AKD_CORE_BLOCK_LOG_SIZE ), false );
+
+	/**
+	 * Fires after a form submission was blocked (for a site's own monitoring).
+	 *
+	 * @param string $type   Form type.
+	 * @param string $reason Reason key.
+	 */
+	do_action( 'akd_core_form_blocked', $type, $reason );
+}
+
+/**
+ * Silent block: log the reason, then answer exactly like an accepted submission without a reference
+ * (Post/Redirect/Get to `akd_status=sent`), so a bot learns nothing. Nothing is stored or emailed.
+ *
+ * @param string $type   Form type.
+ * @param string $reason Key of akd_core_form_block_reasons().
+ * @return never
+ */
+function akd_core_form_block( $type, $reason ) {
+	akd_core_form_log_block( $type, $reason );
+	akd_core_form_redirect( $type, 'sent' );
+}
+
+/**
+ * One-line fields of each form: a line break in any of them can only come from a crafted request
+ * (browsers remove line breaks from single-line inputs) and is the classic email header injection.
+ *
+ * @param string $type Form type.
+ * @return string[]
+ */
+function akd_core_form_line_fields( $type ) {
+	$fields = array(
+		'booking'    => array( 'name', 'email', 'phone', 'preferred_date', 'service' ),
+		'contact'    => array( 'name', 'email', 'topic' ),
+		'newsletter' => array( 'email' ),
+	);
+	return isset( $fields[ $type ] ) ? $fields[ $type ] : array( 'name', 'email' );
+}
+
+/**
+ * Number of links in a text: http(s)/ftp URLs, "www." addresses, HTML links and BBCode links.
+ *
+ * @param string $text Raw text.
+ * @return int
+ */
+function akd_core_count_links( $text ) {
+	$count = preg_match_all( '~(?:\b(?:https?|ftp)://|\bwww\.[a-z0-9-]|<a[\s>]|\[url\b|\[link\b)~i', (string) $text );
+	return false === $count ? 0 : (int) $count;
+}
+
+/**
+ * Whether a text holds characters a person does not type into a clinic form: invalid UTF-8, control
+ * characters (other than line breaks and tabs), invisible format characters (except the soft hyphen
+ * and the emoji joiner), private-use code points, stacks of 4+ combining marks ("Zalgo" text), or –
+ * for texts of 20+ visible characters – fewer than 20 % letters (symbol/number noise). Accented and
+ * non-Latin letters (Vietnamese, Spanish, Chinese…) are fine.
+ *
+ * @param string $text Raw text.
+ * @return bool
+ */
+function akd_core_has_odd_characters( $text ) {
+	$text = (string) $text;
+	if ( '' === $text ) {
+		return false;
+	}
+	if ( '' === wp_check_invalid_utf8( $text ) ) {
+		return true;
+	}
+	// Unassigned code points are not tested: new emoji would count as unassigned in an older PCRE.
+	if ( preg_match( '/[\x{0000}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}\x{007F}]|[^\P{Cf}\x{00AD}\x{200D}]|\p{Co}|\p{Mn}{4,}/u', $text ) ) {
+		return true;
+	}
+
+	$visible = preg_replace( '/\s+/u', '', $text );
+	$total   = is_string( $visible ) ? akd_core_strlen( $visible ) : 0;
+	if ( $total >= 20 ) {
+		$letters = preg_match_all( '/\p{L}/u', $visible );
+		if ( false !== $letters && $letters / $total < 0.2 ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * Content checks, after the guard and before validation; a spam-looking request is blocked silently.
+ *
+ * - any link in a one-line field (a name with a URL);
+ * - more than 2 links in a free-text field (notes, message) – none at all when the request came
+ *   without the time stamp (JavaScript off), because the time trap could not run for it;
+ * - odd characters (akd_core_has_odd_characters()) in any text field.
+ *
+ * @param string   $type  Form type.
+ * @param string[] $lines One-line text fields to look at (name).
+ * @param string[] $texts Free-text fields to look at (notes, message).
+ * @return void
+ */
+function akd_core_form_check_content( $type, $lines = array(), $texts = array() ) {
+	$max_links = akd_core_form_no_js() ? 0 : (int) apply_filters( 'akd_core_form_max_links', 2, $type );
+
+	foreach ( (array) $lines as $key ) {
+		$raw = akd_core_post_raw( $key );
+		if ( akd_core_count_links( $raw ) > 0 ) {
+			akd_core_form_block( $type, 'links' );
+		}
+		if ( akd_core_has_odd_characters( $raw ) ) {
+			akd_core_form_block( $type, 'characters' );
+		}
+	}
+	foreach ( (array) $texts as $key ) {
+		$raw = akd_core_post_raw( $key );
+		if ( akd_core_count_links( $raw ) > $max_links ) {
+			akd_core_form_block( $type, 'links' );
+		}
+		if ( akd_core_has_odd_characters( $raw ) ) {
+			akd_core_form_block( $type, 'characters' );
+		}
+	}
+}
+
+/**
+ * Minimum seconds between the time stamp (page load) and the submit (filter `akd_core_form_min_seconds`).
+ *
+ * @param string $type Form type.
+ * @return int
+ */
+function akd_core_form_min_seconds( $type ) {
+	return max( 1, (int) apply_filters( 'akd_core_form_min_seconds', 3, $type ) );
+}
+
 /**
  * Checks shared by every handler, in this order; stops with a redirect when one fails.
- * Nothing (no transient, no counter) is written before all of them have passed (RV-202).
+ * Nothing (no transient, no counter, no inquiry) is written before all of them have passed
+ * (RV-202); only the block log notes the reason.
  *
- * 1. nonce missing/invalid → "session expired" code;
- * 2. honeypot filled → pretend success (bots get no signal);
- * 3. no time stamp (JavaScript off or blocked) → accepted, the inquiry is flagged `akd_no_js`
- *    (the honeypot above and the rate limit in the handler still apply; real people are not blocked);
- * 4. time stamp with a wrong format or signature → pretend success;
- * 5. time stamp older than 2 hours → "session expired" code;
- * 6. sent less than 3 seconds after the stamp was issued (page load) → "that was quick" code.
+ * 1. nonce missing/invalid → "session expired" message (a real person on an old copy of the page);
+ * 2. honeypot filled → silent block (generic thank-you);
+ * 3. a line break in a one-line field (email header injection) → silent block;
+ * 4. no time stamp (JavaScript off or blocked) → accepted, the inquiry is flagged `akd_no_js`
+ *    (honeypot, content checks with no links allowed, and the rate limit still apply);
+ * 5. time stamp with a wrong format or signature → silent block;
+ * 6. time stamp older than 2 hours → "session expired" message (a tab left open);
+ * 7. sent less than 3 seconds after the stamp was issued (page load) → silent block.
  *
  * @param string $type Form type.
  * @return void
@@ -959,11 +1201,18 @@ function akd_core_form_guard( $type ) {
 	akd_core_form_no_js( false );
 
 	if ( ! wp_verify_nonce( akd_core_post( '_akd_nonce' ), 'akd_core_form_' . $type ) ) {
+		akd_core_form_log_block( $type, 'nonce' );
 		akd_core_form_fail_code( $type, 'expired' );
 	}
 
 	if ( akd_core_post_filled( 'akd_website' ) ) {
-		akd_core_form_redirect( $type, 'sent' );
+		akd_core_form_block( $type, 'honeypot' );
+	}
+
+	foreach ( akd_core_form_line_fields( $type ) as $field ) {
+		if ( preg_match( '/[\r\n]|%0[ad]/i', akd_core_post_raw( $field ) ) ) {
+			akd_core_form_block( $type, 'header' );
+		}
 	}
 
 	$stamp = akd_core_post( 'akd_ts' );
@@ -977,20 +1226,22 @@ function akd_core_form_guard( $type ) {
 	$time  = preg_match( '/^\d{1,12}$/', $parts[0] ) ? (int) $parts[0] : 0;
 	$sig   = isset( $parts[1] ) ? $parts[1] : '';
 	if ( ! $time || ! hash_equals( akd_core_hmac( 'akd_ts|' . $time ), $sig ) ) {
-		akd_core_form_redirect( $type, 'sent' );
+		akd_core_form_block( $type, 'stamp' );
 	}
 	if ( time() - $time > AKD_CORE_STAMP_TTL ) {
+		akd_core_form_log_block( $type, 'expired' );
 		akd_core_form_fail_code( $type, 'expired' );
 	}
-	if ( time() - $time < 3 ) {
-		akd_core_form_fail_code( $type, 'quick' );
+	if ( time() - $time < akd_core_form_min_seconds( $type ) ) {
+		akd_core_form_block( $type, 'too-fast' );
 	}
 
 	akd_core_form_trusted( true );
 }
 
 /**
- * Stop with an error when the visitor hit the accepted-submission limit.
+ * Stop with an error when the visitor hit the accepted-submission limit (a visible message: a person
+ * who sends many requests should know to call instead). Nothing is stored as an inquiry.
  *
  * @param string $type   Form type.
  * @param array  $values Values to keep.
@@ -998,6 +1249,7 @@ function akd_core_form_guard( $type ) {
  */
 function akd_core_form_check_rate( $type, $values ) {
 	if ( akd_core_rate_limited() ) {
+		akd_core_form_log_block( $type, 'rate' );
 		akd_core_form_fail( $type, $values, array( '_form' => akd_core_form_error_codes()['limit'] ) );
 	}
 }
@@ -1020,8 +1272,8 @@ function akd_core_send_admin_mail( $type, $subject, $lines, $reply_to = '' ) {
 		return false;
 	}
 
-	$site    = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-	$subject = sprintf( '[%s] %s', $site, wp_specialchars_decode( $subject, ENT_QUOTES ) );
+	$site    = akd_core_mail_header_text( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
+	$subject = akd_core_mail_header_text( sprintf( '[%s] %s', $site, wp_specialchars_decode( $subject, ENT_QUOTES ) ) );
 
 	$body = '';
 	foreach ( $lines as $label => $value ) {
@@ -1033,9 +1285,11 @@ function akd_core_send_admin_mail( $type, $subject, $lines, $reply_to = '' ) {
 	/* translators: %s: site URL. */
 	$body .= "\n-- \n" . sprintf( __( 'Sent by the form on %s', 'akd' ), home_url( '/' ) ) . "\n";
 
+	// Header injection: the visitor's text only reaches the headers as the subject (above, line breaks
+	// removed) and as Reply-To, which must be one valid address without line breaks.
 	$headers  = array( 'Content-Type: text/plain; charset=UTF-8' );
 	$reply_to = sanitize_email( $reply_to );
-	if ( $reply_to && is_email( $reply_to ) ) {
+	if ( $reply_to && is_email( $reply_to ) && ! preg_match( '/[\r\n,;]/', $reply_to ) ) {
 		$headers[] = 'Reply-To: ' . $reply_to;
 	}
 
@@ -1053,6 +1307,20 @@ function akd_core_send_admin_mail( $type, $subject, $lines, $reply_to = '' ) {
 	remove_filter( 'wp_mail_from_name', $name );
 
 	return (bool) $sent;
+}
+
+/**
+ * Text safe for an email header: control characters (line breaks included) become spaces, runs of
+ * spaces collapse, and the result is cut to 200 characters.
+ *
+ * @param string $text Text.
+ * @return string
+ */
+function akd_core_mail_header_text( $text ) {
+	$text = preg_replace( '/[\x00-\x1F\x7F]+/', ' ', (string) $text );
+	$text = preg_replace( '/ {2,}/', ' ', (string) $text );
+
+	return akd_core_cut( trim( (string) $text ), 200 );
 }
 
 /*

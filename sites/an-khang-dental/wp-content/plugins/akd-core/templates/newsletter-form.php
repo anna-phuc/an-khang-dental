@@ -26,7 +26,7 @@ if ( '' !== $view['error'] ) {
 			<button class="akd-btn" type="submit"><?php esc_html_e( 'Subscribe', 'akd' ); ?></button>
 		</div>
 		<?php if ( '' !== $view['error'] ) : ?>
-			<p class="akd-field-error" id="<?php echo esc_attr( $akd_input_id . '-err' ); ?>"><?php echo wp_kses( akd_core_icon( 'alert' ), akd_core_icon_kses() ); ?><span><?php echo esc_html( $view['error'] ); ?></span></p>
+			<?php echo akd_core_form_error_html( $akd_input_id . '-err', $view['error'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in akd_core_form_error_html(). ?>
 		<?php endif; ?>
 		<p class="akd-one-row-note" id="<?php echo esc_attr( $akd_config['prefix'] . '-note' ); ?>"><?php esc_html_e( "We'll only use your email to send dental tips.", 'akd' ); ?></p>
 		<?php akd_core_form_status( 'newsletter', $view['instance'], $view['state'], $view['success'], '', array( 'email' => __( 'Email address', 'akd' ) ) ); ?>

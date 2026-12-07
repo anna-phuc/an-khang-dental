@@ -141,7 +141,7 @@
                                         "type": "url",
                                         "text": "Book a check-up",
                                         "link": {
-                                            "url": "/contact/?service=check-up-cleaning#book",
+                                            "url": "/book-appointment/?service=check-up-cleaning",
                                             "is_external": "",
                                             "nofollow": ""
                                         },

@@ -81,8 +81,8 @@ class Akd_Core_Widget_Card_Links extends Akd_Core_Widget_Base {
 			array(
 				'label'       => __( 'Link', 'akd' ),
 				'type'        => Controls_Manager::URL,
-				'default'     => array( 'url' => '/contact/#book' ),
-				'placeholder' => '/contact/#book',
+				'default'     => array( 'url' => '/book-appointment/' ),
+				'placeholder' => '/book-appointment/',
 				'condition'   => array( 'type' => 'url' ),
 			)
 		);
@@ -99,7 +99,7 @@ class Akd_Core_Widget_Card_Links extends Akd_Core_Widget_Base {
 					array(
 						'type' => 'url',
 						'text' => __( 'Book a check-up', 'akd' ),
-						'link' => array( 'url' => '/contact/?service=check-up-cleaning#book' ),
+						'link' => array( 'url' => '/book-appointment/?service=check-up-cleaning' ),
 						'icon' => 'arrow-right',
 					),
 				),

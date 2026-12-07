@@ -151,7 +151,7 @@ function akd_core_block_text( $value, $links = false ) {
 }
 
 /**
- * Site path ("/contact/#book") → absolute URL; other URLs unchanged.
+ * Site path ("/book-appointment/") → absolute URL; other URLs unchanged.
  *
  * @param string $url URL or path.
  * @return string

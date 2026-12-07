@@ -152,13 +152,39 @@ add_action( 'wp_enqueue_scripts', 'akd_child_trim_assets', 100 );
 /**
  * Elementor widgets on this site that render as plain HTML/CSS and need no Elementor frontend
  * JavaScript. The nested accordion is a native <details>; assets/js/accordion.js keeps its
- * aria-expanded in sync when Elementor's script is not loaded.
+ * aria-expanded in sync when Elementor's script is not loaded. Nested Tabs (Pricing) are driven by
+ * assets/js/tabs.js (tabs from 768 px, an accordion that opens and closes below; R5).
  *
  * @return string[]
  */
 function akd_child_static_widgets() {
-	return array( 'heading', 'text-editor', 'html', 'image', 'button', 'shortcode', 'nested-accordion', 'icon', 'icon-list', 'spacer', 'divider' );
+	return array( 'heading', 'text-editor', 'html', 'image', 'button', 'shortcode', 'nested-accordion', 'nested-tabs', 'icon', 'icon-list', 'spacer', 'divider' );
 }
+
+/**
+ * Pricing tabs behaviour (R5): assets/js/tabs.js on every front-end view with a nested Tabs widget,
+ * also for logged-in users (it takes the clicks before Elementor's own tabs handler). Not in the
+ * Elementor editor preview, where Elementor's handler drives the widget.
+ *
+ * @return void
+ */
+function akd_child_enqueue_tabs() {
+	if ( is_admin() || isset( $_GET['elementor-preview'] ) || ! in_array( 'nested-tabs', akd_child_page_widgets(), true ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of a public query var.
+		return;
+	}
+
+	wp_enqueue_script(
+		'akd-child-tabs',
+		get_stylesheet_directory_uri() . '/assets/js/tabs.js',
+		array(),
+		akd_child_asset_version( 'assets/js/tabs.js' ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+}
+add_action( 'wp_enqueue_scripts', 'akd_child_enqueue_tabs', 20 );
 
 /**
  * Widget types used by the Elementor document of the current singular view.
@@ -179,7 +205,7 @@ function akd_child_page_widgets() {
 
 /**
  * Performance (T17, PLAN: Elementor frontend only on pages that need it): pages whose Elementor
- * widgets are all static (every page except Pricing, which uses nested tabs) do not load Elementor's
+ * widgets are all static (every page; Pricing's nested tabs use tabs.js since R5) do not load Elementor's
  * frontend scripts and jQuery (~250 KB). Runs on wp_footer before the footer scripts are printed.
  * Logged-in users and the Elementor preview keep everything (editor, admin bar).
  *

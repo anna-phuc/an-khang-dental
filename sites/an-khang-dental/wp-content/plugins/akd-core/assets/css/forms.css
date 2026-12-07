@@ -88,7 +88,7 @@
 .akd-status:focus { outline: 3px solid var(--akd-focus, #1F5FBF); outline-offset: 2px; }
 
 .akd-form .akd-btn--block { width: 100%; }
-.akd-btn.is-sending { opacity: .8; cursor: progress; }
+.akd-btn.akd-btn.is-sending { opacity: .8; cursor: progress; }
 .akd-btn.is-sending .akd-icon { display: none; }
 .akd-spinner { width: 20px; height: 20px; border: 3px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%; animation: akd-spin .8s linear infinite; }
 @keyframes akd-spin { to { transform: rotate(360deg); } }
@@ -99,26 +99,47 @@
 	.akd-form-grid--2 > .akd-full { grid-column: 1 / -1; }
 }
 
-/* One-row form (newsletter): input and button on the SAME row with the SAME height from 360 px;
-   the focus ring goes around the whole group. */
+/* One-row forms (newsletter, search on 404 / search results), R5: the email/search field and the
+   button are two separate controls with a 12 px gap – field: white, 1 px #6B868D border, radius 10;
+   button: the site's primary button (teal, white text, radius 12, Inter 16/600), both 52 px high, each
+   with its own focus ring. Newsletter below 480 px (phones): stacked – field on top, full-width button
+   below. The short "Search" forms (404, search results) stay on one row at every width (design.md). */
 .akd-newsletter label.akd-one-row-label { display: block; margin-bottom: 8px; font-weight: 600; }
-.akd-one-row { display: flex; align-items: stretch; gap: 0; overflow: hidden; background: #fff; border: 1px solid var(--akd-border-strong, #6B868D); border-radius: var(--akd-r-btn, 12px); }
-.akd-one-row:focus-within { outline: 3px solid var(--akd-focus, #1F5FBF); outline-offset: 2px; }
-.akd-one-row .akd-input { flex: 1 1 0; min-width: 0; width: 0; height: 52px; min-height: 52px; border: 0; border-radius: 0; outline: 0; padding-inline: 16px; }
-.akd-one-row .akd-input:focus { outline: 0; }
-.akd-one-row .akd-btn { flex: 0 0 auto; height: 52px; min-height: 52px; margin: 0; border-radius: 0; padding-inline: 20px; white-space: nowrap; }
+.akd-one-row { display: flex; align-items: stretch; gap: 12px; }
+.akd-one-row .akd-input {
+	box-sizing: border-box;
+	flex: 1 1 0;
+	min-width: 0;
+	width: auto;
+	height: 52px;
+	min-height: 52px;
+	margin: 0;
+	padding: 12px 16px;
+	font-family: inherit;
+	font-size: 16px;
+	line-height: 1.4;
+	color: var(--akd-text, #12303A);
+	background: #fff;
+	border: 1px solid var(--akd-border-strong, #6B868D);
+	border-radius: var(--akd-r-input, 10px);
+}
+.akd-one-row .akd-input:focus { outline: 3px solid var(--akd-focus, #1F5FBF); outline-offset: 2px; border-color: var(--akd-focus, #1F5FBF); }
+.akd-one-row .akd-btn { flex: 0 0 auto; height: 52px; min-height: 52px; margin: 0; white-space: nowrap; }
 .akd-one-row-note { margin: 8px 0 0; font-size: 16px; }
 .akd-newsletter .akd-field-error { margin-top: 8px; }
 .akd-newsletter .akd-status { margin-top: 12px; }
-/* Below 400 px a slightly slimmer button keeps the email field at least 200 px wide (Review RV-1). */
-@media (max-width: 399px) { .akd-one-row .akd-btn { padding-inline: 16px; } }
-@media (min-width: 768px) { .akd-one-row .akd-btn { padding-inline: 28px; } }
+@media (max-width: 479px) {
+	.akd-newsletter .akd-one-row { flex-direction: column; }
+	.akd-newsletter .akd-one-row .akd-input { flex: 0 0 auto; width: 100%; }
+	.akd-newsletter .akd-one-row .akd-btn { width: 100%; }
+}
 
-/* Newsletter on a dark band (footer): accent button, light texts (contrast checked in design.md). */
+/* Newsletter on a dark band (footer): same field and primary button as everywhere; light texts and a
+   white focus ring (15:1 on #0E2A31 – the blue ring is only 2.4:1 there). Contrast: white on the
+   #0A7C88 button 4.9:1, on the #07646E hover 6.9:1; label #FFF 15:1, note #A9BFC4 7.8:1. */
 .akd-newsletter--dark .akd-one-row-label { color: #fff; }
-.akd-newsletter--dark .akd-one-row { border-color: transparent; }
-.akd-newsletter--dark .akd-one-row .akd-btn { background: var(--akd-on-dark-accent, #5FD3DE); border-color: var(--akd-on-dark-accent, #5FD3DE); color: var(--akd-ink-dark, #0E2A31); }
-.akd-newsletter--dark .akd-one-row .akd-btn:hover { background: #fff; border-color: #fff; color: var(--akd-ink-dark, #0E2A31); }
+.akd-newsletter--dark .akd-one-row .akd-input { border-color: #fff; }
+.akd-newsletter--dark .akd-one-row .akd-input:focus { outline-color: #fff; border-color: var(--akd-focus, #1F5FBF); }
 .akd-newsletter--dark .akd-one-row-note { color: var(--akd-on-dark-muted, #A9BFC4); }
 .akd-newsletter--dark .akd-field-error { color: #FFB4AB; }
 

@@ -1,9 +1,11 @@
 <?php
 /**
- * Contact & Book page (/contact/): page hero; booking form at #book next to the clinic details
- * (address, phone, opening hours) and the click-to-load map; contact form below.
- * T06/T07 created the page to host the forms; T13 completes it (same seed key, updated in place).
- * The form shortcodes live in the page's Elementor data, so re-running keeps exactly one of each.
+ * Contact page (/contact/): page hero; a short "Book a visit" card that leads to the booking page,
+ * the contact form, and next to it the clinic details (address, phone, opening hours) and the
+ * click-to-load map.
+ * R5: the booking form moved to its own page (/book-appointment/, seed pages/book-appointment.php);
+ * old links to /contact/#book and /contact/?service=<key> are forwarded there by akd-core
+ * (includes/form-booking.php). Same seed key as before, updated in place.
  *
  * Run: bash scripts/wp.sh an-khang-dental eval-file sites/an-khang-dental/seed/elementor/pages/contact.php
  *
@@ -20,87 +22,83 @@ if ( ! class_exists( '\Elementor\Plugin' ) ) {
 
 $akd_author = get_user_by( 'login', 'linh.nguyen' );
 
+// Short card above the form: people who came to book find the booking page at once.
+$akd_book_card = akd_seed_container(
+	'contact/book-cta',
+	array(
+		'content_width'         => 'full',
+		'flex_direction'        => 'row',
+		'flex_direction_mobile' => 'column',
+		'flex_wrap'             => 'wrap',
+		'flex_align_items'      => 'center',
+		'flex_justify_content'  => 'space-between',
+		'flex_gap'              => akd_seed_gap( 16, 24 ),
+		'padding'               => akd_seed_dims( 20, 24 ),
+		'css_classes'           => 'akd-book-note',
+		'background_background' => 'classic',
+		'border_border'         => 'solid',
+		'border_width'          => akd_seed_dims( 1 ),
+		'border_radius'         => akd_seed_dims( 16 ),
+		'__globals__'           => array(
+			'background_color' => akd_seed_color( 'akd-tint' ),
+			'border_color'     => akd_seed_color( 'akd-border' ),
+		),
+	),
+	array(
+		akd_c_box(
+			'contact/book-cta/copy',
+			array(
+				akd_c_heading( 'contact/book-cta/h2', 'Want to book a visit?', 'h2', 'akd-h3', 'text' ),
+				akd_c_text( 'contact/book-cta/text', '<p>Choose a service and a day on our booking page. We call you to confirm your time.</p>', 'akd-body', 'akd-muted' ),
+			),
+			array(
+				'flex_gap'    => akd_seed_gap( 4 ),
+				'css_classes' => 'akd-book-note__copy',
+			)
+		),
+		akd_c_buttons( 'contact/book-cta/buttons', array( akd_c_button( 'contact/book-cta/btn', 'Book an appointment', akd_c_book_url(), 'primary' ) ) ),
+	),
+	true
+);
+
 $akd_elements = array(
 	akd_c_page_hero(
 		'contact/page-hero',
 		'Contact',
-		'Book an appointment',
-		'Choose a service and a day. We will contact you to confirm your time, usually within one business day.'
+		'Contact us',
+		'Questions about treatment, insurance or an appointment you already have? Send us a message and we will reply within one business day.'
 	),
 	akd_c_section(
 		'contact/main',
 		array(
-			akd_seed_container(
+			akd_c_form_grid(
 				'contact/grid',
-				array(
-					'container_type'           => 'grid',
-					'grid_columns_grid'        => array( 'unit' => 'custom', 'size' => 'minmax(0, 1fr) 380px', 'sizes' => array() ),
-					'grid_columns_grid_tablet' => array( 'unit' => 'fr', 'size' => 1, 'sizes' => array() ),
-					'grid_columns_grid_mobile' => array( 'unit' => 'fr', 'size' => 1, 'sizes' => array() ),
-					'grid_rows_grid'           => array( 'unit' => 'custom', 'size' => 'auto', 'sizes' => array() ),
-					'grid_gaps'                => array( 'unit' => 'px', 'column' => '48', 'row' => '32', 'isLinked' => false ),
-					'grid_align_items'         => 'start',
-					'css_classes'              => 'akd-grid akd-contact-grid',
-				),
-				array(
-					akd_c_box(
-						'contact/book',
-						array( akd_c_shortcode( 'contact/book/form', '[akd_booking_form]' ) ),
-						array( '_element_id' => 'book' )
+				akd_c_box(
+					'contact/message',
+					array(
+						$akd_book_card,
+						akd_c_shortcode( 'contact/message/form', '[akd_contact_form]' ),
 					),
-					akd_c_box(
-						'contact/aside',
-						array(
-							akd_c_box(
-								'contact/details',
-								array(
-									akd_c_heading( 'contact/details/h2', 'Clinic details', 'h2', 'akd-h3', 'text' ),
-									akd_c_shortcode( 'contact/details/info', '[akd_clinic_info]' ),
-									akd_c_heading( 'contact/details/hours-h', 'Opening hours', 'h3', 'secondary', 'text', array( '_css_classes' => 'akd-h-sm' ) ),
-									akd_c_shortcode( 'contact/details/hours', '[akd_hours]' ),
-								),
-								array(
-									'flex_gap'              => akd_seed_gap( 16 ),
-									'padding'               => akd_seed_dims( 28 ),
-									'padding_mobile'        => akd_seed_dims( 20 ),
-									'css_classes'           => 'akd-card akd-card--static',
-									'background_background' => 'classic',
-									'border_border'         => 'solid',
-									'border_width'          => akd_seed_dims( 1 ),
-									'border_radius'         => akd_seed_dims( 16 ),
-									'__globals__'           => array(
-										'background_color' => akd_seed_color( 'akd-white' ),
-										'border_color'     => akd_seed_color( 'akd-border' ),
-									),
-								)
-							),
-							akd_c_shortcode( 'contact/map', '[akd_map]' ),
-						),
-						array(
-							'flex_gap'     => akd_seed_gap( 24 ),
-							'html_tag'     => 'aside',
-							'css_classes'  => 'akd-contact-aside',
-						)
-					),
+					array(
+						'flex_gap'    => akd_seed_gap( 24 ),
+						'_element_id' => 'message',
+					)
 				),
-				true
+				akd_c_box(
+					'contact/aside',
+					array(
+						akd_c_clinic_details( 'contact/details' ),
+						akd_c_shortcode( 'contact/map', '[akd_map]' ),
+					),
+					array(
+						'flex_gap'    => akd_seed_gap( 24 ),
+						'html_tag'    => 'aside',
+						'css_classes' => 'akd-contact-aside',
+					)
+				)
 			),
 		),
 		array( 'pad' => array( 48, 72 ) )
-	),
-	akd_c_section(
-		'contact/message',
-		array(
-			akd_c_box(
-				'contact/message/wrap',
-				array( akd_c_shortcode( 'contact/message/form', '[akd_contact_form]' ) ),
-				array( 'css_classes' => 'akd-contact-message' )
-			),
-		),
-		array(
-			'bg'  => 'akd-surface-alt',
-			'pad' => array( 72, 96 ),
-		)
 	),
 );
 
@@ -117,7 +115,7 @@ $akd_id = akd_seed_upsert(
 		'slug'          => 'contact',
 		'status'        => 'publish',
 		'author'        => $akd_author ? $akd_author->ID : 0,
-		'content'       => '[akd_booking_form] [akd_contact_form]',
+		'content'       => '[akd_contact_form]',
 		'elements'      => $akd_elements,
 		'template_type' => 'wp-page',
 		'page_template' => 'elementor_header_footer',
@@ -126,4 +124,4 @@ $akd_id = akd_seed_upsert(
 if ( ! $akd_id ) {
 	WP_CLI::error( 'Contact page could not be saved.' );
 }
-update_post_meta( $akd_id, 'akd_meta_description', 'Request an appointment at An Khang Dental in San Jose, or send us a message. Open [akd_open_days]; call [akd_phone].' );
+update_post_meta( $akd_id, 'akd_meta_description', 'Contact An Khang Dental in San Jose: send us a message about treatment, insurance or an appointment. Open [akd_open_days]; call [akd_phone].' );

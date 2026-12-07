@@ -23,7 +23,7 @@
 		},
 		"url": {
 			"type": "string",
-			"default": "/contact/#book"
+			"default": "/book-appointment/"
 		}
 	},
 	"supports": {

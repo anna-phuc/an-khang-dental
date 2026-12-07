@@ -65,7 +65,7 @@ function akd_core_render_service_meta_box( $post ) {
 	<p>
 		<label for="akd-service-key"><strong><?php esc_html_e( 'Service key', 'akd' ); ?></strong></label><br>
 		<input type="text" class="regular-text" id="akd-service-key" name="akd_service_key" maxlength="60" pattern="[a-z0-9_\-]*" value="<?php echo esc_attr( $key ); ?>" placeholder="<?php echo esc_attr( $post->post_name ); ?>">
-		<br><span class="description"><?php esc_html_e( 'Lowercase letters, digits and dashes; unique. Used in links such as /contact/?service=teeth-whitening#book and in [akd_price service="…"]. Empty = the slug. Do not change it once links use it.', 'akd' ); ?></span>
+		<br><span class="description"><?php esc_html_e( 'Lowercase letters, digits and dashes; unique. Used in links such as /book-appointment/?service=teeth-whitening and in [akd_price service="…"]. Empty = the slug. Do not change it once links use it.', 'akd' ); ?></span>
 	</p>
 	<p>
 		<label><input type="checkbox" name="akd_detail_page" value="1" <?php checked( $has_page ); ?>> <strong><?php esc_html_e( 'This service has its own page', 'akd' ); ?></strong></label>

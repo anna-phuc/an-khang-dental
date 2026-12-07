@@ -175,7 +175,7 @@
                                     "settings": {
                                         "text": "Book an appointment",
                                         "link": {
-                                            "url": "/contact/#book",
+                                            "url": "/book-appointment/",
                                             "is_external": "",
                                             "nofollow": ""
                                         },

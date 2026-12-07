@@ -14,11 +14,13 @@ English only, prices in USD. Portfolio demo website – not a real clinic.
 
 ## What the site does
 
-- 9 pages (Home, Services, Pricing, Our Team, About, News, Contact, About this project, Privacy Policy), 3 service
-  pages sharing one template (Braces & Aligners, Dental Implants, Teeth Whitening), 3 News posts, a custom 404.
-- Booking form on Contact and on every service page: US phone check, preferred date (tomorrow to 6 months, closed
-  on Sundays), service dropdown with a "Starting from $X" estimate, reference number `AKD-<year><id>`.
-  Contact form and a one-row newsletter form (footer and News page).
+- 10 pages (Home, Services, Pricing, Our Team, About, News, Contact, Book an appointment, About this project,
+  Privacy Policy), 3 service pages sharing one template (Braces & Aligners, Dental Implants, Teeth Whitening),
+  3 News posts, a custom 404.
+- Booking form on its own page `/book-appointment/` (`?service=<key>` preselects the service; old
+  `/contact/#book` links are forwarded) and on every service page: US phone check, preferred date (tomorrow to
+  6 months, closed on Sundays), service dropdown with a "Starting from $X" estimate, reference number
+  `AKD-<year><id>`. Contact form on `/contact/` and a newsletter form (footer and News page).
 - Every submission is stored as a private **Inquiry** (Inquiries menu in the admin, administrators only) and the
   clinic is told by email (`admin_email`). No confirmation email goes to the visitor.
 - Spam protection without third-party services: nonce, honeypot, 3-second time trap, rate limit (5 accepted
@@ -29,6 +31,11 @@ English only, prices in USD. Portfolio demo website – not a real clinic.
   page loads; a form sent before that waits for it, and the server rejects anything sent less than 3 seconds
   after the stamp. Without JavaScript the field stays empty: the form is still accepted (honeypot and rate limit
   apply) and the inquiry shows "Sent without JavaScript" (meta `akd_no_js`), so real visitors are never blocked.
+  Content checks: no links in one-line fields, at most 2 links in a message (none without JavaScript), no
+  control/zero-width/garbled characters, no line breaks in header fields (email header injection), length limits.
+  A blocked bot (honeypot, too fast, forged stamp, header injection, links, odd characters) sees the normal
+  thank-you message; nothing is stored or emailed, and the block is listed under Inquiries → Blocked submissions
+  (last 100: time, form, reason, a short hash of the network – no IP, nothing the visitor typed).
 - SEO without a plugin: title (core), one meta description per page, canonical, Open Graph, JSON-LD `Dentist`
   (Home, Contact), `BreadcrumbList` + `FAQPage` (service pages), core sitemap without users/inquiries/attachments.
 - Elementor: Global Colors and Global Fonts in the Kit, Containers only (no Section/Column), 5 saved templates
@@ -267,10 +274,11 @@ Problem, approach, hand-written parts and measured results: [`docs/CASE-STUDY.md
 | --- | --- | --- |
 | Lighthouse mobile, Home | Performance 97 · Accessibility 100 · Best Practices 100 · SEO 100 · LCP 2.4 s · CLS 0 | Local WordPress, 2026-12-05 (after the final footer fixes) |
 | Lighthouse mobile, Dental Implants | 98 · 100 · 100 · 100 · LCP 2.18 s · CLS 0 | Local WordPress, QA round 2 |
+| PageSpeed Insights (mobile) | [measure after deploy] | Public static copy on Vercel |
 | Playwright (Chrome, 4 viewports, no form submissions) | 157 passed, 0 failed | Local, after the review fixes |
 | PHP_CodeSniffer (WordPress + PHPCompatibilityWP) | 0 errors, 0 warnings | `akd-child` + `akd-core` |
 
-- Static preview (Vercel): https://an-khang-dental.vercel.app/ – pages and content only; the booking, contact and newsletter forms and the site search run in the full WordPress build (see *Run it locally* in the [repository README](../../README.md)).
+- Static copy: [link added after deploy] · Demo video of the full WordPress site: [link added after recording]
 
 ## Image credits
 

@@ -1,6 +1,7 @@
 <?php
 /**
- * Contact form: shortcode [akd_contact_form] + admin-post handler.
+ * Contact form: shortcode [akd_contact_form] + admin-post handler (on /contact/; the booking form has
+ * its own page, see form-booking.php). Markup: templates/contact-form.php. Shared plumbing: forms.php.
  *
  * @package Akd_Core
  */
@@ -86,6 +87,7 @@ function akd_core_contact_handle() {
 	);
 
 	akd_core_form_guard( 'contact' );
+	akd_core_form_check_content( 'contact', array( 'name' ), array( 'message' ) );
 
 	$errors = array();
 	$len    = akd_core_strlen( $values['name'] );

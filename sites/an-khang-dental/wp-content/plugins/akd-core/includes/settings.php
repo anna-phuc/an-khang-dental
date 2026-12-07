@@ -118,7 +118,7 @@ function akd_core_settings_defaults() {
 		),
 		// Header and footer.
 		'book_label'           => __( 'Book now', 'akd' ),
-		'book_url'             => '/contact/#book',
+		'book_url'             => '/book-appointment/',
 		'footer_about'         => __( 'Gentle, transparent dental care for families in San Jose. Same-week appointments available.', 'akd' ),
 		'footer_visit_title'   => __( 'Visit us', 'akd' ),
 		'footer_explore_title' => __( 'Explore', 'akd' ),
@@ -132,7 +132,7 @@ function akd_core_settings_defaults() {
 		'post_cta_title'       => __( 'Have a question about your own teeth?', 'akd' ),
 		'post_cta_text'        => __( 'Book a visit and we will look at your situation together, with clear prices before any treatment.', 'akd' ),
 		'post_cta_button'      => __( 'Book an appointment', 'akd' ),
-		'post_cta_url'         => '/contact/#book',
+		'post_cta_url'         => '/book-appointment/',
 		// Forms (shortcode attributes title="" / intro="" still override the titles on one page).
 		'contact_title'        => __( 'Send us a message', 'akd' ),
 		'contact_intro'        => __( 'For general questions, insurance or changes to an appointment. Do not include medical details.', 'akd' ),
@@ -196,17 +196,27 @@ function akd_core_settings() {
 /**
  * One setting (string values only; '' for an unknown key).
  *
+ * R5: the link default saved before the booking form got its own page ("/contact/#book") is read as
+ * the booking page path, so the header, CTAs and the post "Booking call-to-action" block (whose
+ * default comes from here) link straight to the form even while the old value is still stored.
+ * A link the clinic typed itself is returned as it is.
+ *
  * @param string $key Setting key.
  * @return string
  */
 function akd_core_setting( $key ) {
 	$settings = akd_core_settings();
-	return isset( $settings[ $key ] ) && is_string( $settings[ $key ] ) ? $settings[ $key ] : '';
+	$value    = isset( $settings[ $key ] ) && is_string( $settings[ $key ] ) ? $settings[ $key ] : '';
+	if ( '/contact/#book' === $value && in_array( $key, array( 'book_url', 'post_cta_url' ), true ) ) {
+		$value = function_exists( 'akd_core_booking_page_url' ) ? akd_core_booking_page_url( '', true ) : '/book-appointment/';
+	}
+	return $value;
 }
 
 /**
- * A link setting as an absolute URL: paths such as "/contact/#book" are resolved against the site
- * address, so links keep working after a move to another domain.
+ * A link setting as an absolute URL: paths such as "/book-appointment/" are resolved against the site
+ * address, so links keep working after a move to another domain (the pre-R5 "/contact/#book" default
+ * is already mapped to the booking page by akd_core_setting()).
  *
  * @param string $key Setting key (book_url, post_cta_url).
  * @return string Raw URL (escape on output).
@@ -318,7 +328,7 @@ function akd_core_settings_sections() {
 					'label'       => __( 'Booking button link', 'akd' ),
 					'type'        => 'url',
 					'required'    => true,
-					'description' => __( 'A path on this site such as /contact/#book, or a full address.', 'akd' ),
+					'description' => __( 'A path on this site such as /book-appointment/, or a full address.', 'akd' ),
 				),
 				'footer_about'         => array(
 					'label'       => __( 'Footer introduction', 'akd' ),

@@ -15,7 +15,7 @@ $akd_book  = akd_child_setting_url( 'book_url' );
 $akd_label = akd_child_setting( 'book_label', __( 'Book now', 'akd' ) );
 ?>
 <?php if ( $akd_info ) : ?>
-<div class="akd-topbar">
+<div class="akd-topbar" role="region" aria-label="<?php esc_attr_e( 'Opening hours and phone', 'akd' ); ?>">
 	<div class="akd-wrap">
 		<?php if ( '' !== $akd_hours ) : ?>
 			<span><?php akd_child_the_icon( 'clock', 'akd-icon--sm' ); ?><?php echo esc_html( $akd_hours ); ?></span>

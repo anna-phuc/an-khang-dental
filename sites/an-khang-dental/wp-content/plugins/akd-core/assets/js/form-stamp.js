@@ -1,8 +1,9 @@
 /* Time trap with a page cache (QC-LK-005): the forms print an empty `akd_ts` field, because a value printed in
    the HTML would be frozen in the cached copy. After the page has loaded, fetch a stamp signed now from
    admin-ajax (never cached). A form sent before the stamp arrived waits for it (max 3 s); the server then
-   rejects anything sent less than 3 s after the stamp. Without JavaScript the field stays empty: the form is
-   still accepted (honeypot and rate limit apply) and the inquiry is flagged `akd_no_js`. */
+   silently drops anything sent less than 3 s after the stamp (bots get the normal thank-you). Without
+   JavaScript the field stays empty: the form is still accepted (honeypot, no-link rule and rate limit apply)
+   and the inquiry is flagged `akd_no_js`. */
 (function () {
 	'use strict';
 	// form.action would return the hidden <input name="action">, so the URL is read with getAttribute().

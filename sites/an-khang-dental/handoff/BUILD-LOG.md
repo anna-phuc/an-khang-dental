@@ -415,4 +415,143 @@ Chưa làm / lưu ý:
 - Bản tĩnh chưa xuất lại (orchestrator làm).
 - Dữ liệu thử chờ xóa: inquiry #190 (AKD-2026190) + email `20261207-112539-93341.eml`.
 
+## R5 – form tách trang, nút, pricing toggle (2026-12-07)
+
+Nguồn: yêu cầu orchestrator (3 bug người dùng báo). Ảnh trước/sau: `scratchpad/akd-r5/` (`before-*.png`, `after-*.png`, 375 + 1280).
+
+### Bug 1 – hai form trên /contact/ → trang riêng `/book-appointment/`
+Nguyên nhân: trang Contact chứa cả `[akd_booking_form]` (#book) lẫn `[akd_contact_form]`; mọi nút "Book…" trỏ `/contact/#book`.
+Sửa:
+- Trang mới **Book an appointment** `/book-appointment/` (#194, tác giả hư cấu `linh.nguyen`, Elementor Container + widget như Contact): hero, hộp form `#book` (`[akd_booking_form]`, `?service=` chọn sẵn dịch vụ), cột phải thông tin phòng khám + thẻ "Questions first?" → `/contact/`. Seed idempotent theo khóa `page/book-appointment`.
+- `/contact/` chỉ còn form liên hệ + thẻ ngắn "Want to book a visit?" → nút "Book an appointment".
+- Mọi link `/contact/#book` → `/book-appointment/` (header Book now, CTA home/dịch vụ/pricing/our-team, template Elementor, block post-cta, widget card-links, search.php, menu footer, nút thanh đáy). Menu footer: About this project · Privacy Policy · Book an appointment · Contact.
+- Link cũ: `/contact/?service=x` → 301 `/book-appointment/?service=x` (PHP, `template_redirect`); `/contact/#book` (hash không tới server) → script inline nhỏ trong `<head>` trang Contact `location.replace('/book-appointment/' + ?service)` – chạy cả trên bản tĩnh.
+- Option `akd_site_settings` (book_url, post_cta_url) vẫn lưu `/contact/#book`: `wp search-replace` bị guard của wp.sh từ chối → KHÔNG ghi DB; `akd_core_setting()` đọc giá trị cũ đó của `book_url`/`post_cta_url` thành `/book-appointment/` lúc chạy (shim – phủ cả header, CTA và mặc định block "Booking call-to-action" trong 3 bài News). Lệnh cho người dùng ở STATUS.md. Revision cũ + meta `akd_source` của inquiry cũ còn chuỗi cũ (lịch sử, để nguyên).
+- Sitemap có `/book-appointment/`; JSON-LD Dentist (Home + Contact) chỉ có url trang chủ, không có link đặt lịch cũ.
+
+Chống bot (cả 3 form: booking, contact, newsletter) – thứ tự kiểm trong `akd_core_form_guard()` + `akd_core_form_check_content()`:
+1. nonce sai/thiếu → thông báo "session has expired" (người thật có thể gặp), ghi log `nonce`;
+2. honeypot `akd_website` (div `aria-hidden` + `inert`, `tabindex=-1`, `autocomplete=off`) có giá trị (cả mảng) → **chặn im lặng**;
+3. CR/LF/`%0a`/`%0d` trong trường một dòng (name, email, phone, date, service, topic) → chặn im lặng `header`; Subject/From-name qua `akd_core_mail_header_text()`, Reply-To chỉ đặt khi không có `\r\n,;`;
+4. dấu thời gian HMAC (form-stamp.js lấy qua admin-ajax no-store): chữ ký sai/hỏng → chặn im lặng `stamp`; quá TTL 2 h → thông báo expired; < 3 s → chặn im lặng `too-fast` (trước đây là thông báo "That was quick" – bot học được); thiếu dấu (không JS) → nhận nhưng cờ `akd_no_js` và 0 link;
+5. nội dung: link trong trường một dòng → chặn; > 2 link (http/ftp/www/`<a`/BBCode) trong ghi chú/tin nhắn → chặn (filter `akd_core_form_max_links`); ký tự lạ (UTF-8 hỏng, ký tự điều khiển, zero-width/định dạng Cf, Private Use, Zalgo ≥ 4 dấu kết hợp, < 20 % chữ cái) → chặn. Tiếng Việt/CJK/emoji/soft hyphen vẫn qua;
+6. độ dài: mọi trường cắt 20 000 ký tự trước sanitize rồi validate giới hạn riêng (name 80, email 100, phone 25, notes 1000, message 2000…);
+7. rate limit theo HMAC mạng IP (transient, 5 lần nhận/10 phút, 20 lỗi/10 phút) → thông báo giới hạn + log `rate`.
+Bị chặn im lặng = chuyển hướng tới trang cảm ơn chung (không mã AKD-, không bản ghi, không email) + log nội bộ: option `akd_core_form_blocked` (không autoload, tối đa 100 dòng: thời gian, form, lý do, 10 ký tự HMAC mạng – không IP, không nội dung) + `do_action('akd_core_form_blocked')`; xem ở Inquiries → **Blocked submissions** (manage_options, mọi giá trị escape).
+
+### Bug 2 – nút Subscribe lệch
+Nguyên nhân: nút newsletter footer dùng biến thể riêng (#5FD3DE, ô và nút dính nhau trong một khung, padding 16 px dưới 400 px); các nút Elementor/`.akd-btn` khác nhau về chiều cao/padding/focus.
+Sửa: hệ nút chung trong `main.css` (token `--akd-btn-h 52px`, padding 12/28, 16 px, 600, radius 12): primary (teal, chữ trắng), secondary (viền primary-dark), on-dark/light (nền trắng trên băng ảnh); hover, `:active` dịch 1 px (tắt khi reduced-motion), `:focus-visible` outline 3 px `#1F5FBF` offset 2 (trắng trong footer/topbar/parallax), disabled/`aria-disabled` mờ .55 + not-allowed, không đổi khi hover. Newsletter: ô và nút là 2 control riêng, khe 12 px, cùng cao 52 px; dưới 480 px xếp dọc (nút rộng hết; đo `nl-widths.cjs`: ô 210–358 px từ 480 tới 1920, 0 tràn ngang); footer tối: ô viền trắng, nút primary teal chữ trắng 4.9:1 (hover 6.9:1), vòng focus trắng 15:1. Ô tìm kiếm 404/search giữ một hàng (design.md).
+Nút đã đổi (đo lại `scratchpad/akd-r5/after-buttons.json`, tất cả 52 px/r12/600/16 px/padding 28): Subscribe (footer + band News), Book now (header), Book an appointment (hero Home, CTA band, thẻ Contact), View all services, See full pricing, Load map, Send message, Request appointment, Book with Dr. ×3 (Our Team), Book this service + số điện thoại (hero dịch vụ), Search / Back to home / Contact us (404). Thanh hành động đáy mobile giữ 48 px theo design.
+
+### Bug 3 – /pricing/ mobile: bấm "Preventive" không có tác dụng
+Tái hiện ở 375 px trên local và bản tĩnh (`php -S 127.0.0.1:8899`, đã dừng): widget Nested Tabs của Elementor ở ≤ 767 px hiển thị dạng accordion có chevron nhưng không bao giờ đóng mục đang mở → bấm "Preventive" (đang mở) không làm gì; click và tap như nhau, không lỗi JS.
+Sửa: `akd-child/assets/js/tabs.js` (4,9 KB, chỉ nạp trang có nested-tabs, không nạp trong editor) thay JS Elementor cho widget này (nested-tabs thêm vào danh sách widget tĩnh → Pricing không còn nạp JS frontend Elementor):
+- ≥ 768 px: mẫu WAI-ARIA Tabs – `tablist`/`tab`/`tabpanel`, `aria-selected`, `aria-controls`/`aria-labelledby`, roving tabindex, ←/→/Home/End, Tab vào panel;
+- ≤ 767 px: accordion disclosure – nút có `aria-expanded` + `aria-controls`, panel `role=region`, bấm mở VÀ đóng, nhiều mục mở cùng lúc, Enter/Space;
+- đổi breakpoint giữ mục đang chọn; listener capture → handler Elementor không chạy chồng.
+FAQ (nested accordion, `<details>` + accordion.js) và Q&A trang dịch vụ (`<details>`): đã kiểm mở/đóng bằng chuột + Enter – không lỗi, không sửa.
+
+### File đã tạo/sửa
+| File | Tạo/sửa | Nội dung |
+| --- | --- | --- |
+| `seed/elementor/pages/book-appointment.php` | tạo | trang Book an appointment (#194) |
+| `seed/elementor/pages/contact.php` | sửa | chỉ form liên hệ + thẻ "Want to book a visit?" |
+| `seed/elementor/components.php` | sửa | `akd_c_book_url()`, `akd_c_static_card()`, `akd_c_clinic_details()`, `akd_c_form_grid()`; link dịch vụ → trang mới |
+| `seed/elementor/pages/home.php`, `pages/our-team.php`, `templates.php`, `smoke.php`, `templates/*.json` (5 file xuất lại) | sửa | link đặt lịch mới |
+| `seed/content/menus.php`, `seed/seed.sh` | sửa | menu footer + thêm trang vào vòng seed |
+| `seed/content/settings.php` | không đổi nội dung | bản nháp migration đã hoàn nguyên (search-replace bị chặn) |
+| `wp-content/plugins/akd-core/includes/forms.php` | sửa | helper chung, honeypot `inert`, log chặn, kiểm nội dung, header email, bỏ mã lỗi "quick" |
+| `wp-content/plugins/akd-core/includes/form-booking.php` | sửa | kiểm nội dung, URL trang đặt lịch, 301 + script chuyển link cũ |
+| `wp-content/plugins/akd-core/includes/form-contact.php` | sửa | kiểm nội dung |
+| `wp-content/plugins/akd-core/includes/inquiry-admin.php` | sửa | trang Blocked submissions |
+| `wp-content/plugins/akd-core/includes/settings.php` | sửa | mặc định `/book-appointment/` + shim giá trị cũ trong `akd_core_setting()` |
+| `wp-content/plugins/akd-core/includes/blocks.php`, `meta-boxes.php`, `elementor/class-akd-core-widget-card-links.php`, `blocks/post-cta/block.json`, `assets/js/form-stamp.js` | sửa | link mặc định/chú thích |
+| `wp-content/plugins/akd-core/assets/css/forms.css` | sửa | newsletter 2 control + khe 12 px, xếp dọc < 480 px, biến thể tối |
+| `wp-content/plugins/akd-core/languages/akd.pot`, `akd-child/languages/akd.pot` | tạo lại | `wp i18n make-pot` |
+| `wp-content/themes/akd-child/assets/js/tabs.js` | tạo | tabs/accordion Pricing |
+| `wp-content/themes/akd-child/functions.php` | sửa | nested-tabs tĩnh + enqueue tabs.js |
+| `wp-content/themes/akd-child/assets/css/main.css` | sửa | hệ nút, CSS accordion mobile, thẻ đặt lịch; cột newsletter footer ≥ 1200 `minmax(360px, 1.6fr)` (ô email ≥ 200 px với khe 12 + nút 138) |
+| `wp-content/themes/akd-child/inc/template-tags.php`, `search.php` | sửa | link mới; thanh đáy hiện "Call us" trên trang đặt lịch |
+| `README.md` | sửa | 10 trang, trang đặt lịch riêng, lớp chống bot + Blocked submissions |
+| `qa/r5/test-form-guards.php` (trong site) | tạo | test PHP từng lớp chống bot |
+| `qa/tests/an-khang-dental.spec.ts` (gốc dự án) | sửa | trang mới, chặn im lặng, newsletter xếp dọc, Pricing ARIA/bàn phím 375 + 1280, FAQ, link cũ, hệ nút (bản gốc: `scratchpad/akd-r5/an-khang-dental.spec.ts.orig`) |
+
+### Markup thông báo thành công (cho agent "demo mode bản tĩnh" – id form, class `.akd-form`, vị trí không đổi)
+- Booking: `<div id="akd-book-status" class="akd-status akd-status--ok" role="status" aria-live="polite" tabindex="-1">` đầu `form#akd-booking-form` (trước các field ẩn); anchor `#akd-booking`.
+- Contact: `<div id="akd-contact-status" class="akd-status akd-status--ok" role="status" aria-live="polite" tabindex="-1">` đầu `form#akd-contact-form`; anchor `#akd-contact`.
+- Newsletter: `<div id="akd-nl-status" class="akd-status akd-status--ok" role="status" aria-live="polite" tabindex="-1">` cuối `form#akd-newsletter-form` (sau dòng note; bản thứ 2 trở đi `akd-nl-N-status`); anchor `#akd-newsletter`.
+- Lỗi: cùng phần tử, class `akd-status--err`. `wpp_is_static_export()` không đổi.
+
+### Tự kiểm
+| Kiểm | Kết quả |
+| --- | --- |
+| Test PHP chống bot `bash scripts/wp.sh an-khang-dental eval-file sites/an-khang-dental/qa/r5/test-form-guards.php` | **173/173 PASS** (mỗi form: honeypot, honeypot mảng, quá nhanh, dấu giả/hỏng, dấu hết hạn, nonce sai/thiếu, CRLF/%0A email; booking/contact: xuống dòng ở name, 3 link, link HTML/BBCode, URL trong name, không JS + 1 link, ký tự điều khiển, zero-width, Zalgo, rác ký hiệu, UTF-8 hỏng, giới hạn độ dài; rate limit; tiếng Việt/emoji/2 link KHÔNG bị chặn; 0 bản ghi, 0 email). Kết quả: `scratchpad/akd-r5/php-guards.txt` |
+| Gửi thật 1 lần/form (Chrome, chờ > 3 s) | booking `/book-appointment/?service=teeth-whitening` → AKD-2026197, inquiry **#197** + `20261207-132338-24749.eml`; contact → **#198** + `20261207-132344-24811.eml`; newsletter footer → **#199** + `20261207-132349-24880.eml`; 0 lỗi console |
+| Pricing (scratchpad `repro-pricing.cjs`, `repro-tap.cjs`) | 375: bấm/tap Preventive đóng ↔ mở, nhiều mục mở, Enter/Space; 1280: tab chọn đúng, phím mũi tên/Home/End; 0 lỗi console |
+| Hệ nút (`shots.cjs after`) | 8 trang × 375/1280: mọi nút 52 px/r12/600/16 px/padding 28 (thanh đáy 48 px) |
+| PHPCS `"$WPP_PHP" vendor/bin/phpcs -q` | exit 0 |
+| `bash qa/scripts/check-php-log.sh an-khang-dental` | PASS |
+| Hồi quy Playwright `SITE=an-khang-dental npx playwright test -c playwright.akd.config.ts` (spec đã sửa) | Lần 1 (`--grep-invert @form`): 159 passed / 16 failed – đều do kỳ vọng cũ hoặc lỗi thật đã sửa trong lượt (số trang 9→10, tabs.js, href tuyệt đối, test BUG-005 theo ARIA accordion, ô tìm kiếm 404 bị xếp dọc → chỉ newsletter xếp dọc, CTA block bài News còn `/contact/#book` → shim chuyển vào `akd_core_setting()`, ô email footer 199 px ở 1200 → cột 360 px). Chạy lại lỗi: 18/18 passed. `@form` desktop-1280: 13 passed + 1 lỗi test (text input bỏ CR/LF → đổi sang hidden) → chạy lại passed. Lần cuối toàn bộ không @form, 4 khung, `--no-deps`: **173 passed / 0 failed / 71 skipped** (gồm axe 375/1280 0 serious/critical kể cả trang mới + trạng thái form, 0 lỗi console C-7, 0 link hỏng, quét tiếng Việt) |
+| Log chặn sau Playwright (trình duyệt) | booking: honeypot, too-fast, stamp, links, nonce; contact: honeypot, too-fast, header, characters; newsletter: honeypot, too-fast – 0 bản ghi Negbook/Negcontact/Quick*, 0 email |
+
+### Chưa làm / lưu ý
+- Người dùng chạy (guard chặn agent): `bash scripts/wp.sh an-khang-dental search-replace '/contact/#book' '/book-appointment/' wp_options --precise` (dry-run: 1 dòng, option `akd_site_settings`). Chưa chạy thì shim vẫn cho link đúng.
+- Bản tĩnh chưa xuất lại (không thuộc lượt này) → bản tĩnh hiện tại vẫn còn lỗi Pricing + 2 form trên Contact tới khi Reviewer/orchestrator xuất lại.
+- Cache: agent không bấm Delete Cache, test bằng URL có query. NHƯNG teardown `kit-color` có sẵn của bộ hồi quy (`seed/tools/set-kit-color.php` → `wp_cache_clear_cache()` khi đổi màu Kit rồi trả về) đã chạy 5 lần trong lượt này khi chạy suite theo yêu cầu → page cache WP Super Cache bị làm trống (tự tạo lại khi có lượt xem). Lần chạy cuối dùng `--no-deps` để không gọi teardown này. Kit đã về `#0A7C88`.
+- Dữ liệu thử chờ xóa: inquiry #197, #198, #199 + 3 email trên; log chặn `akd_core_form_blocked` chứa dòng thử từ test PHP/Playwright.
+
+## Static demo forms (2026-12-07)
+
+Yêu cầu orchestrator (sau R5): trên bản tĩnh (Vercel) form đặt lịch / liên hệ / bản tin chạy như demo (kiểm dữ liệu, lỗi + thành công
+giống bản thật, KHÔNG gửi request, không localStorage); tìm kiếm → thông báo lịch sự, không Forbidden; không chặn nhầm tabs/accordion,
+redirect `/contact/#book`. Bản WordPress local không đổi. Cách làm chung + checklist: `docs/static-demo-forms.md`.
+
+### Kiểm kê form (xuất tạm, 18 trang)
+
+| Trang | Form | Loại | Bản tĩnh |
+| --- | --- | --- | --- |
+| /book-appointment/ (#194) + 3 trang dịch vụ (Implants, Whitening, Braces) | `#akd-booking-form` | (a) | demo: tóm tắt "Please fix N fields:" + "Nhãn: lỗi" (giống hệt server), thành công + mã `AKD-<năm><3 số>` + câu "What happens next…", reset (ước tính về "Choose a service…", trang dịch vụ về dịch vụ đặt sẵn) |
+| /contact/ | `#akd-contact-form` | (a) | demo như trên |
+| mọi trang (footer), /news/ thêm bản 2 | `#akd-newsletter-form`, `#akd-newsletter-form-2` | (a) | demo, lỗi sau `.akd-one-row`, hộp trạng thái cuối form |
+| 404 | `form.akd-notfound__search` | (b) | toast kiểu `.akd-status` "Search runs only in the full WordPress version of An Khang Dental…" |
+| /pricing/ tabs (desktop) / accordion (mobile), /contact/#book | – | không phải form | JS demo không bắt click này; đã kiểm giống bản WordPress |
+
+### File tạo / sửa
+
+- Mới `wp-content/plugins/akd-core/includes/static-demo.php` (chỉ hook khi `wpp_is_static_export()`): đánh dấu form theo
+  type + instance, template từ `akd_core_form_status()` (thành công, tóm tắt lỗi) + `akd_core_form_error_html()`, quy tắc + câu lỗi
+  giống handler (thứ tự = thứ tự tóm tắt của server; SĐT theo `akd_core_normalize_us_phone()`; ngày: từ ngày mai, tối đa 6 tháng,
+  ngày đóng cửa từ `akd_core_booking_closed_weekdays()` + câu từ `akd_core_closed_days_text()`/`akd_core_open_days_text()`), tiêu đề
+  tóm tắt theo số lỗi bằng chính `_n( 'Please fix %d field:', … )`, cấu hình site (chuỗi `akd`, mẫu `.akd-status`, chặn 404 search).
+- `includes/forms.php`: thêm `akd_core_form_error_html()` (dùng trong `akd_core_form_field()`), `akd_core_form_hidden_fields()` gọi
+  `akd_core_static_demo_mark()` khi xuất tĩnh. `templates/newsletter-form.php`: dòng lỗi qua helper. `akd-core.php`: require.
+- Chống bot: `form-stamp.js` vẫn không in ở bản tĩnh (0 trang xuất có script này); JS demo bắt `submit` trước mọi handler nên honeypot /
+  time trap không liên quan; không có request nào.
+- Theme `akd-child/template-parts/header.php`: `.akd-topbar` thành landmark `role="region"` + `aria-label="Opening hours and phone"`
+  (axe `region`). `languages/akd.pot` của plugin + theme tạo lại.
+- Dùng chung: `shared/static-demo/static-demo-forms.js` thêm `errorBefore`/`fields.*.before` (dòng lỗi trước `.akd-hint`), `labels` +
+  `heads`/`headIn` (tóm tắt "Nhãn: lỗi", tiêu đề theo số lỗi), `maxDate {months}`; `scripts/static-export.sh`: dải note bọc trong
+  `<div role="region" aria-label="Static preview notice" data-wpp-static-note>` (vẫn `role="note"` + style cũ), không chèn lần hai.
+
+### Tự kiểm
+
+- Xuất tạm `STATIC_OUT=<tạm>/static/an-khang-dental` (KHÔNG ghi `static/an-khang-dental`), 18 trang, 0 link lỗi; phục vụ
+  `"$WPP_PHP" -S 127.0.0.1:8912` rồi tắt.
+- Playwright 1280 + 375: booking (/book-appointment/ + trang dịch vụ), contact, newsletter (Home + bản 2 ở /news/) – gửi rỗng → lỗi đúng
+  chữ, `aria-invalid`, `akd-field--invalid`, `aria-describedby` "err hint", focus hộp tóm tắt; hợp lệ → hộp thành công y bản thật + dòng
+  Demo, focus hộp, reset; 0 POST, 0 HTTP ≥ 400, console 0, axe 0 vi phạm (cả lúc tải trang – `region` đã sạch). Ca biên: SĐT sai / mã
+  vùng 1xx, Chủ nhật ("We are closed on Sundays. Please choose Monday to Saturday."), quá 6 tháng, tin nhắn ngắn – đúng câu server; nút
+  không kẹt "Sending…". 404 search → toast. Tabs /pricing/ (1280) và accordion (375) giống bản WordPress; `/contact/#book` → `/book-appointment/`.
+  Footer "Portfolio demo website – not a real clinic" giữ nguyên.
+- Bản local vẫn gửi thật: gửi rỗng → tóm tắt 6 lỗi giống hệt bản demo; 1 lần hợp lệ → inquiry #215 (AKD-2026215) + email
+  `runtime/mail/an-khang-dental/20261207-140022-42119.eml`, hộp thành công khớp template demo. Chờ người dùng duyệt xóa (STATUS.md).
+- PHPCS exit 0 (5 file PHP), `php -l` OK, `node --check` + `bash -n` OK, `check-php-log.sh` C-07 PASS cả 5 site.
+- Hồi quy 4 site kia với JS + dải note mới (xuất tạm lại): XDJ, Moc, MXT, LK – mọi form/thao tác (b) vẫn đạt, axe lúc tải 0 (LK hết `region`).
+
+### Còn lại / ghi chú
+
+- Bản tĩnh `static/an-khang-dental/` (và 4 site kia, vì dải note đổi) cần xuất lại (orchestrator/Reviewer).
+- Privacy Policy mô tả việc lưu bản ghi ở bản đầy đủ – giữ nguyên như các site khác.
+
 GATE: PASS

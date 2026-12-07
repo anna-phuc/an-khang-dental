@@ -131,24 +131,42 @@ samp { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation M
 .akd-media svg,
 img.wp-post-image { border-radius: var(--akd-r-img); }
 
-/* ---------- buttons ---------- */
+/* ---------- buttons (design system; R5 unified every button on the site) ----------
+   One size and shape: 52 px high (48 px only in the mobile action bar), padding 12 × 28, radius 12,
+   2 px border, Inter 16/600, 22 px icon with a 10 px gap. Three variants:
+   - primary  `.akd-btn`             teal #0A7C88, white text (4.9:1); hover/focus #07646E (6.9:1);
+   - secondary `.akd-btn--secondary` 2 px #07646E outline, #07646E text; hover/focus fills #07646E, white text;
+   - on dark  `.akd-btn--light`      white, #07646E text (on #0E2A31 bands); hover tint #E4F4F6, ink text.
+   States: active moves 1 px down; focus-visible = 3 px ring (#1F5FBF on light, white on dark areas);
+   disabled / aria-disabled = 55 % opacity, not-allowed cursor, no hover change.
+   Elementor Button widgets (`.akd-el-btn`, colours from the widget's Global Colors) and the form
+   buttons of akd-core use the same values. */
+:root {
+	--akd-btn-h: 52px;
+	--akd-btn-py: 12px;
+	--akd-btn-px: 28px;
+	--akd-btn-fs: 16px;
+	--akd-btn-fw: 600;
+}
 :is(a, button).akd-btn {
 	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 10px;
-	min-height: 52px;
+	min-height: var(--akd-btn-h);
 	margin: 0;
-	padding: 12px 28px;
+	padding: var(--akd-btn-py) var(--akd-btn-px);
 	border: 2px solid var(--akd-primary);
 	border-radius: var(--akd-r-btn);
 	background: var(--akd-primary);
 	color: #fff;
 	font-family: var(--akd-font);
-	font-size: 16px;
-	font-weight: 600;
+	font-size: var(--akd-btn-fs);
+	font-weight: var(--akd-btn-fw);
 	line-height: 1.2;
+	letter-spacing: 0;
+	text-transform: none;
 	text-decoration: none;
 	white-space: nowrap;
 	cursor: pointer;
@@ -156,14 +174,21 @@ img.wp-post-image { border-radius: var(--akd-r-img); }
 }
 :is(a, button).akd-btn:hover,
 :is(a, button).akd-btn:focus-visible { background: var(--akd-primary-dark); border-color: var(--akd-primary-dark); color: #fff; }
+:is(a, button).akd-btn:focus-visible { outline: 3px solid var(--akd-focus); outline-offset: 2px; }
 :is(a, button).akd-btn:active { transform: translateY(1px); }
 :is(a, button).akd-btn--secondary { background: transparent; color: var(--akd-primary-dark); border-color: var(--akd-primary-dark); }
 :is(a, button).akd-btn--secondary:hover,
 :is(a, button).akd-btn--secondary:focus-visible { background: var(--akd-primary-dark); color: #fff; }
 :is(a, button).akd-btn--light { background: #fff; color: var(--akd-primary-dark); border-color: #fff; }
-:is(a, button).akd-btn--light:hover { background: var(--akd-tint); color: var(--akd-ink-dark); border-color: var(--akd-tint); }
+:is(a, button).akd-btn--light:hover,
+:is(a, button).akd-btn--light:focus-visible { background: var(--akd-tint); color: var(--akd-ink-dark); border-color: var(--akd-tint); }
 :is(a, button).akd-btn--block { display: flex; width: 100%; }
+:is(a, button).akd-btn:is(:disabled, [aria-disabled="true"]) { opacity: .55; cursor: not-allowed; transform: none; }
+:is(a, button).akd-btn:not(.akd-btn--secondary, .akd-btn--light):is(:disabled, [aria-disabled="true"]):hover { background: var(--akd-primary); border-color: var(--akd-primary); }
 .akd-btn .akd-icon { width: 22px; height: 22px; }
+/* Focus on dark areas (footer, top bar, dark bands): white ring, 15:1 on #0E2A31. */
+:is(.akd-footer, .akd-topbar, .akd-parallax) :focus-visible,
+:is(.akd-footer, .akd-topbar, .akd-parallax) :is(a, button).akd-btn:focus-visible { outline-color: #fff; }
 .akd-btn-row { display: flex; flex-wrap: wrap; gap: 16px; }
 .akd-btn-row .akd-btn { flex: 1 1 100%; }
 @media (min-width: 480px) { .akd-btn-row .akd-btn { flex: 0 0 auto; } }
@@ -364,7 +389,7 @@ img.wp-post-image { border-radius: var(--akd-r-img); }
 }
 @media (min-width: 1200px) {
 	.akd-footer__grid {
-		grid-template-columns: minmax(0, 1.1fr) max-content minmax(0, .75fr) minmax(344px, 1.6fr);
+		grid-template-columns: minmax(0, 1.1fr) max-content minmax(0, .75fr) minmax(360px, 1.6fr); /* R5: room for field ≥ 200 + 12 gap + button */
 		grid-template-rows: auto;
 		grid-template-areas: "about visit explore news";
 		gap: 48px;
@@ -436,17 +461,25 @@ img.wp-post-image { border-radius: var(--akd-r-img); }
 
 /* Elementor Button widgets: same size and shape as .akd-btn (colours come from the widget's Global Colors). */
 .akd-el-btn .elementor-button {
+	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-height: 52px;
-	padding: 12px 28px;
+	gap: 10px;
+	min-height: var(--akd-btn-h);
+	padding: var(--akd-btn-py) var(--akd-btn-px);
 	border-radius: var(--akd-r-btn);
-	font-size: 16px;
-	font-weight: 600;
+	font-family: var(--akd-font);
+	font-size: var(--akd-btn-fs);
+	font-weight: var(--akd-btn-fw);
 	line-height: 1.2;
-	transition: background-color .2s, color .2s, border-color .2s;
+	letter-spacing: 0;
+	text-transform: none;
+	transition: background-color .2s, color .2s, border-color .2s, transform .2s var(--akd-ease);
 }
+.akd-el-btn .elementor-button:active { transform: translateY(1px); }
+.akd-el-btn .elementor-button:focus-visible { outline: 3px solid var(--akd-focus); outline-offset: 2px; }
+.akd-parallax .akd-el-btn .elementor-button:focus-visible { outline-color: #fff; }
 .akd-el-btn--secondary .elementor-button { background-color: transparent; }
 .akd-btn-group { --container-widget-width: auto; }
 @media (max-width: 479px) {
@@ -618,8 +651,9 @@ img.wp-post-image { border-radius: var(--akd-r-img); }
 .akd-main .akd-tabs .e-n-tab-title { border-style: solid; border-width: 1px; }
 .akd-tabs .e-n-tab-title[aria-selected="true"] { border-color: var(--akd-primary-dark); }
 .akd-tabs .e-n-tabs-content > .e-con { padding: 0; border: 0; }
-/* ≤ 767 px Elementor switches the widget to accordion mode (`e-n-tabs-mobile`: each panel follows its
-   title, same tab/tabpanel roles and keyboard support). Styled like the FAQ (design DR-07): white
+/* ≤ 767 px the widget is an accordion (Elementor's `e-n-tabs-mobile` layout: each panel follows its
+   title). Behaviour and ARIA come from akd-child/assets/js/tabs.js (R5): disclosure buttons with
+   aria-expanded that open AND close, panels role="region". Styled like the FAQ (design DR-07): white
    56 px rows, label left, chevron right that turns up on the open row (QC r1 BUG-005). */
 @media (max-width: 767px) {
 	.akd-tabs.elementor-widget-n-tabs {
@@ -647,7 +681,15 @@ img.wp-post-image { border-radius: var(--akd-r-img); }
 		transition: transform .2s var(--akd-ease);
 	}
 	.akd-tabs .e-n-tab-title[aria-selected="true"]::after { transform: rotate(180deg); }
+	/* Accordion state set by tabs.js (no aria-selected below 768 px). */
+	.akd-main .akd-tabs .e-n-tab-title[aria-expanded] { background-color: #fff; color: var(--akd-text); border-color: var(--akd-border); box-shadow: none; }
+	.akd-main .akd-tabs .e-n-tab-title[aria-expanded]:hover { background-color: var(--akd-surface-alt); color: var(--akd-primary-dark); }
+	.akd-main .akd-tabs .e-n-tab-title[aria-expanded="true"] { margin-block-end: 12px; color: var(--akd-primary-dark); border-color: var(--akd-primary); box-shadow: inset 0 0 0 1px var(--akd-primary); }
+	.akd-main .akd-tabs .e-n-tab-title[aria-expanded="true"]::after { transform: rotate(180deg); }
+	.akd-main .akd-tabs .e-n-tabs-content > .e-con[hidden] { display: none; }
 }
+/* Tabs from 768 px: the open panel can take focus (tabs.js, tab pattern); show where it is. */
+.akd-tabs .e-n-tabs-content > .e-con:focus-visible { outline: 3px solid var(--akd-focus); outline-offset: 4px; border-radius: var(--akd-r-card); }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
 	.akd-tabs .e-n-tab-title::after { transition: none; }
 }
@@ -789,6 +831,11 @@ img.wp-post-image { border-radius: var(--akd-r-img); }
 .akd-contact-aside .akd-map { min-height: 280px; }
 .akd-h-sm .elementor-heading-title { font-size: 18px; }
 .akd-contact-message { width: 100%; max-width: 880px; margin-inline: auto; }
+/* Contact "Want to book a visit?" card and the booking page "Questions first?" card sit on the tint
+   background: links there use primary-dark (#0A7C88 is only 4.4:1 on #E4F4F6). */
+.akd-book-note .akd-btn-group { --container-widget-width: auto; }
+.akd-contact-aside .akd-link-arrow,
+.akd-book-note .akd-link-arrow { color: var(--akd-primary-dark); }
 
 /* Our Team rows */
 .akd-team-row__media { height: 100%; min-height: 100%; }
@@ -953,6 +1000,7 @@ body button.akd-to-top:focus-visible { outline: 3px solid var(--akd-focus); outl
 	.akd-main .akd-parallax .akd-parallax__bg { transform: none !important; }
 	body button.akd-to-top,
 	:is(a, button).akd-btn,
+	.akd-el-btn .elementor-button,
 	.akd-actionbar,
 	.akd-card,
 	.akd-card-media img,
@@ -964,5 +1012,7 @@ body button.akd-to-top:focus-visible { outline: 3px solid var(--akd-focus); outl
 	.akd-main .akd-card:hover .akd-card-media img,
 	.akd-main .akd-card:focus-within .akd-card-media img,
 	.akd-service-card:hover .akd-service-icon,
-	.akd-link-arrow:hover .akd-icon { transform: none; }
+	.akd-link-arrow:hover .akd-icon,
+	:is(a, button).akd-btn:active,
+	.akd-el-btn .elementor-button:active { transform: none; }
 }

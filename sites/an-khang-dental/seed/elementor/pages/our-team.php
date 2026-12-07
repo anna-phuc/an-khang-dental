@@ -93,7 +93,7 @@ foreach ( akd_c_doctors() as $akd_slug => $akd_doc ) {
 					$akd_facts,
 					akd_c_buttons(
 						$akd_k . '/buttons',
-						array( akd_c_button( $akd_k . '/btn', 'Book with ' . $akd_doc['short'], akd_c_url( 'contact/?service=' . $akd_doc['service'] . '#book' ), 'primary' ) )
+						array( akd_c_button( $akd_k . '/btn', 'Book with ' . $akd_doc['short'], akd_c_book_url( $akd_doc['service'] ), 'primary' ) )
 					),
 				),
 				array(

@@ -156,3 +156,72 @@ Ghi chú thao tác: rate limit 5/10 phút được tôn trọng. Spec chính dù
 - Test `@form` đầy đủ (5 lượt gửi hợp lệ) chỉ chạy ở lượt Builder (167 passed); QC vòng 2 thay bằng 2 lượt thủ công qua `akd-r2-forms.mjs`.
 
 GATE: PASS
+
+
+---
+
+## QC R5 (2026-12-07)
+
+Phạm vi: bản WordPress local `http://localhost:8882`, các mục sửa trong BUILD-LOG "R5". Bản tĩnh chưa kiểm (vòng sau). Ảnh và log thô: `scratchpad/qc-r5/` (`abuse.mjs`, `abuse-out.txt`, `ui.mjs`, `buttons.json`, `pricing.mjs`, `faq.mjs`, `ratelimit-out.txt`, `php-guards.txt`, `pw.txt`, `ui-*.png`, `admin-blocked.png`, `pricing-*.png`). Mọi URL thử có query string riêng (`?qc…=`) để bỏ qua WP Super Cache; không gọi `wp_cache_clear_cache()`, không bấm Delete Cache, project `kit-color` và `akd-setup` không chạy.
+
+### 1. Form đặt lịch tách trang
+| Mã | Kết quả | Bằng chứng |
+| --- | --- | --- |
+| R5-1a | PASS | Crawl 21 URL (sitemap + 404 + 2 trang search + `?service=`): 0 chuỗi `/contact/#book` trong HTML. `/book-appointment/` xuất hiện 3–9 lần mỗi trang (header "Book now", hero/CTA Home, Our Team ×3, dịch vụ, pricing, footer "Book an appointment", 404, search, menu mobile, thanh hành động đáy). Mã nguồn còn chuỗi cũ chỉ ở `settings.php`/`form-booking.php` (shim + comment) và `seed/…/contact.php`, README (mô tả). |
+| R5-1b | PASS | `/contact/` chỉ còn `#akd-contact-form` + `#akd-newsletter-form`; thẻ "Want to book a visit?" → `/book-appointment/`. `/book-appointment/` có `#akd-booking-form` + thẻ "Questions first?" → `/contact/`. |
+| R5-1c | PASS | `GET /contact/?service=teeth-whitening` → `301 Location: /book-appointment/?service=teeth-whitening`; trang mới chọn sẵn `<option value="teeth-whitening" selected>`. (Giá trị `service` không phải khóa dịch vụ, ví dụ `x`, không chuyển: trả 200 – hợp lý, ghi chú.) |
+| R5-1d | PASS | `<head>` trang Contact có script `location.replace('/book-appointment/'+…)` khi `hash==="#book"` (kiểm bằng mã HTML; hành vi chạy trên trình duyệt đã được test Playwright của builder đi qua). |
+| R5-1e | Ghi chú | 3 trang dịch vụ (`/services/teeth-whitening/`, `dental-implants/`, `braces-aligners/`) vẫn có form đặt lịch riêng và nút "Book this service"/CTA trỏ `#book` trong trang (3 `href="#book"` mỗi trang). Xem BUG-R5-01 (Minor, cần quyết định). |
+
+### 2. Chống bot 3 form (booking, contact, newsletter)
+Cách thử: HTTP POST thẳng tới `admin-post.php` với nonce thật + tem thời gian thật (`abuse.mjs`, 3 form, khoảng 100 yêu cầu), đếm bản ghi `akd_inquiry` (WP-CLI) và số tệp `runtime/mail/an-khang-dental/` trước/sau.
+| Trường hợp | Booking | Contact | Newsletter | Phản hồi người dùng thấy |
+| --- | --- | --- | --- | --- |
+| honeypot chữ / mảng / "0" | chặn | chặn | chặn | 303 → `akd_status=sent` (lời cảm ơn chung, không mã AKD-) |
+| gửi quá nhanh (tem < 1 s) | chặn | chặn | chặn | như trên (trình duyệt thật: ảnh `ui-contact-toofast.png`) |
+| tem giả (sai chữ ký / rác / thời gian tương lai) | chặn | chặn | chặn | như trên |
+| tem hết hạn (> 2 h) | PASS qua `php-guards.txt` (173/173, tự chạy lại) | idem | idem | "session expired" (lỗi hiển thị, không lưu) |
+| thiếu / sai nonce | chặn | chặn | chặn | `akd_err=expired` (thông báo phiên hết hạn) |
+| CRLF / `%0A` trong name, email, phone, service, date, topic | chặn | chặn | chặn | `sent` chung (im lặng) |
+| ký tự zero-width, RTL override, điều khiển (name, notes, message) | chặn | chặn | – | `sent` chung |
+| 3 link ở notes/message; link trong name; JS tắt + 1 link | chặn | chặn | – | `sent` chung (ảnh `ui-booking-links.png`) |
+| trường quá dài (5000 ký tự; 20000 ký tự) | lỗi validation | lỗi validation | lỗi validation | "Please fix 1 field…" kèm giá trị, không lưu |
+| mảng trong email, email có U+2028 / zero-width | lỗi validation | lỗi validation | lỗi validation | thông báo email không hợp lệ |
+| vượt rate limit "lỗi" (20 lần validation sai / 10 phút) | – | – | PASS | lần 1–19 `akd_token`, từ lần 20 `akd_err=limit` ("try again later") |
+| vượt rate limit "gửi thành công" (5 / 10 phút) | PASS qua php-guards | idem | idem | không thể thử thật vì giới hạn 3 bản ghi; test PHP của builder tự chạy lại 173/173 |
+Kết quả đếm: bản ghi 68 → 68 và mail 68 → 68 sau toàn bộ yêu cầu (`abuse-out.txt`). Thử qua trình duyệt Chrome (`ui.mjs blocks`): honeypot (contact, newsletter), quá nhanh (contact), 3 link (booking) đều hiện lời cảm ơn chung, 0 bản ghi mới, 0 lỗi console.
+Gửi hợp lệ (Chrome, chờ > 3 s): contact **#216** (có email `…142802-45817.eml`), newsletter **#217** (`…142808-45824.eml`), booking `?service=teeth-whitening` **#218 / AKD-2026218** (`…142835-45883.eml`), dịch vụ chọn sẵn, lời cảm ơn kèm mã tham chiếu. Lần đầu booking bị chặn hợp lệ vì số `(555) 010-2031` không phải số Mỹ hợp lệ ("Please enter a valid US phone number") – không tạo bản ghi, lần 2 dùng `(415) 555-0132`. Tổng bản ghi thật của QC: 3 (đúng hạn mức).
+Trang admin **Blocked submissions** (đăng nhập bằng cookie helper, `admin-blocked.png`): bảng Time / Form / Reason / Network (hash 10 ký tự), 100 dòng; không chứa `127.0.0.1`, `::1`, `192.168`, `spam.example`, `victim`, `Bcc`, `Zed`, e-mail thử hay nội dung tin nhắn (12 chuỗi cần tìm, 0 thấy). Dòng chú thích xác nhận không lưu IP/nội dung. PASS.
+
+### 3. Hệ nút (1280 và 375, 12 trang, 111 nút, `buttons.json`)
+- Mọi nút trong `main`/header/footer: cao 52 px, radius 12 px, weight 600, 16 px, padding 12/28, Inter – 1280: 100 % đồng nhất. 375: đồng nhất, trừ thanh hành động đáy (Book now / Call us / Book this service) cao 48 px theo design (ghi nhận, không lỗi).
+- Màu: primary teal #0A7C88 chữ trắng, hover #07646E; secondary nền trắng chữ/viền #07646E (hover chữ trắng); "on-dark" trắng (hover #E4F4F6 chữ #0E2A31); ghost (số điện thoại, Contact us) hover #07646E. Không nút nào lệch giá trị đã tài liệu.
+- focus-visible: `outline 3px solid #1F5FBF offset 2px` trên nền sáng, trắng trên footer/dải ảnh/parallax (+ box-shadow trắng 4 px trên nút submit). Bàn phím: mọi nút 4/4 hiện vòng focus.
+- **Subscribe footer và dải News**: cùng 52 px, r12, 600, nền #0A7C88, chữ trắng, rộng 138 (1280) / 335 (375), padding 12/28; khác nhau duy nhất là màu vòng focus (xanh #1F5FBF trên dải sáng, trắng trên footer tối) – đúng thiết kế. Đồng nhất.
+- Không phát hiện nút lệch.
+
+### 4. /pricing/ và accordion
+- 375 (hasTouch, `pricing.mjs`): 4 mục (Preventive, Cosmetic, Orthodontics, Implants & Restorative) đều `button` + `aria-expanded` + `aria-controls`, panel `role=region` + `aria-labelledby`; chạm đóng/mở mỗi mục (4/4: true→false→true…), Enter và Space đều đóng/mở (4/4), Tab chuyển sang mục kế tiếp, nhiều mục mở cùng lúc, chạm Preventive (đang mở) đóng được (before true, after false), `hidden` đồng bộ với `aria-expanded`. 0 lỗi console.
+- 1280: `role=tablist/tab/tabpanel`, `aria-selected`, roving tabindex (0 / -1), ArrowRight → Cosmetic, End → mục cuối, Home → Preventive, nhấp tab 2 đúng.
+- Xoay 768 → 767 → 375 → 1280 → 375: 768 = tabs, 767 = accordion; mục đang chọn được giữ (Cosmetic) qua cả 5 lần đổi.
+- FAQ Home (6 mục, `<details>`+`aria-expanded`) và Q&A 3 trang dịch vụ (3 mục mỗi trang): 375 chạm và 1280 chuột + Enter + Space đều mở/đóng; `aria-expanded` khớp trạng thái `open`; 0 lỗi JS.
+
+### 5. Hồi quy
+| Kiểm | Kết quả |
+| --- | --- |
+| `SITE=an-khang-dental npx playwright test -c playwright.akd.config.ts --no-deps --grep-invert "@form|@kit-color|@setup|@login"`, 4 khung hình | **173 passed / 0 failed / 55 skipped** (4,3 phút; skipped là test chỉ cho project khác/@login). Gồm axe 0 serious/critical (kể cả trang mới), 0 lỗi console, crawl link, quét tiếng Việt, favicon, cài đặt bảo mật. `pw.txt` |
+| `bash qa/scripts/check-php-log.sh an-khang-dental` | PASS (C-07, 0 warning/notice/fatal) |
+| PHPCS `vendor/bin/phpcs -q` | exit 0 |
+| `eval-file qa/r5/test-form-guards.php` (tự chạy lại) | 173/173, 0 bản ghi, 0 email |
+
+### Bug list R5
+| Mã | Mức | Trang / khung hình | Bước tái hiện | Mong đợi | Thực tế | Chặn gate? |
+| --- | --- | --- | --- | --- | --- | --- |
+| BUG-R5-01 | Minor | `/services/teeth-whitening/`, `dental-implants/`, `braces-aligners/`, 375 + 1280 | Mở trang dịch vụ, xem nút "Book this service" và CTA | Nếu mọi "Book…" phải về trang mới: trỏ `/book-appointment/?service=…` | 3 `href="#book"` mỗi trang, form đặt lịch thứ hai nằm ngay trên trang dịch vụ (4 trang có form đặt lịch) | Không. Cần orchestrator xác nhận: theo design dịch vụ có form ngay trên trang là chủ ý; nếu muốn một form duy nhất thì sửa |
+| NOTE-R5-02 | Ghi chú | Form booking/contact/newsletter | Bỏ trường `akd_ts` khỏi POST (kiểu JS tắt) | – | Đi qua bẫy thời gian (thiết kế để người JS tắt vẫn gửi được); vẫn bị honeypot, kiểm nội dung (không cho link), rate limit; bản ghi gắn cờ `akd_no_js`. Không phải lỗi | Không |
+
+Ghi chú vận hành: lúc 14:00 (giờ máy) xuất hiện inquiry **#215 (AKD-2026215, Daniel Nguyen, mail `20261207-140022-42119.eml`)** không do script của QC tạo (suite hồi quy không gửi form); STATUS.md đã ghi #215 là bản ghi thử form DEMO bản tĩnh của orchestrator (bản ghi cũ, không tính vào hạn mức 3 của QC). Dữ liệu thử của QC chờ xóa ghi ở STATUS.md.
+
+Kết luận: 0 Blocker, 0 Major, 1 Minor, 1 ghi chú; mọi mục R5 tự động PASS.
+
+GATE: PASS

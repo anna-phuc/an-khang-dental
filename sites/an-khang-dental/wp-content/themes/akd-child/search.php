@@ -90,14 +90,15 @@ $akd_found = (int) $wp_query->found_posts;
 							'services' => __( 'Our services', 'akd' ),
 							'pricing'  => __( 'Pricing', 'akd' ),
 							'news'     => __( 'Dental tips & news', 'akd' ),
-							'contact'  => __( 'Book an appointment', 'akd' ),
+							( function_exists( 'akd_core_booking_page_path' ) ? akd_core_booking_page_path() : 'book-appointment' ) => __( 'Book an appointment', 'akd' ),
+							'contact'  => __( 'Contact us', 'akd' ),
 						);
 						foreach ( $akd_popular as $akd_path => $akd_label ) :
 							$akd_page = get_page_by_path( $akd_path );
 							if ( ! $akd_page instanceof WP_Post || 'publish' !== $akd_page->post_status ) {
 								continue;
 							}
-							$akd_url = 'contact' === $akd_path ? get_permalink( $akd_page ) . '#book' : get_permalink( $akd_page );
+							$akd_url = get_permalink( $akd_page );
 							?>
 							<li><a class="akd-link-arrow" href="<?php echo esc_url( $akd_url ); ?>"><?php echo esc_html( $akd_label ); ?><?php akd_child_the_icon( 'arrow-right', 'akd-icon--sm' ); ?></a></li>
 						<?php endforeach; ?>

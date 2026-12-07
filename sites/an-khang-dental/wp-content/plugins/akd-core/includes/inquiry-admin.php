@@ -164,3 +164,76 @@ function akd_core_inquiry_meta_box_render( $post ) {
 	echo '</tbody></table>';
 	echo '<p class="description">' . esc_html__( 'Submitted through the site form. These details are read-only.', 'akd' ) . '</p>';
 }
+
+/**
+ * Inquiries → Blocked submissions: the internal block log of the forms (read-only).
+ *
+ * @return void
+ */
+function akd_core_blocked_log_menu() {
+	add_submenu_page(
+		'edit.php?post_type=akd_inquiry',
+		__( 'Blocked submissions', 'akd' ),
+		__( 'Blocked submissions', 'akd' ),
+		'manage_options',
+		'akd-blocked-submissions',
+		'akd_core_blocked_log_render'
+	);
+}
+add_action( 'admin_menu', 'akd_core_blocked_log_menu' );
+
+/**
+ * Render the block log: newest first, every value escaped. Nothing typed by the visitor is kept,
+ * only the time, the form, the reason and a short hash of the visitor network.
+ *
+ * @return void
+ */
+function akd_core_blocked_log_render() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to view this page.', 'akd' ) );
+	}
+
+	$log     = get_option( 'akd_core_form_blocked', array() );
+	$log     = is_array( $log ) ? $log : array();
+	$reasons = function_exists( 'akd_core_form_block_reasons' ) ? akd_core_form_block_reasons() : array();
+	$forms   = akd_core_inquiry_types();
+	?>
+	<div class="wrap">
+		<h1><?php esc_html_e( 'Blocked submissions', 'akd' ); ?></h1>
+		<p><?php esc_html_e( 'Form submissions that looked automated or broke a limit. Visitors saw the normal thank-you message (or a "session expired" / "try again later" message), and nothing was saved as an inquiry or emailed. Only the latest 100 are kept; no IP address or form content is stored – the network column is a short one-way hash, so repeated attempts from one connection can be recognised.', 'akd' ); ?></p>
+		<?php if ( ! $log ) : ?>
+			<p><em><?php esc_html_e( 'Nothing blocked yet.', 'akd' ); ?></em></p>
+		<?php else : ?>
+			<table class="widefat striped">
+				<thead>
+					<tr>
+						<th scope="col"><?php esc_html_e( 'Time', 'akd' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Form', 'akd' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Reason', 'akd' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Network (hash)', 'akd' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php
+					foreach ( $log as $entry ) :
+						if ( ! is_array( $entry ) ) {
+							continue;
+						}
+						$time   = isset( $entry['time'] ) ? (int) $entry['time'] : 0;
+						$form   = isset( $entry['form'] ) && is_string( $entry['form'] ) ? $entry['form'] : '';
+						$reason = isset( $entry['reason'] ) && is_string( $entry['reason'] ) ? $entry['reason'] : '';
+						$net    = isset( $entry['net'] ) && is_string( $entry['net'] ) ? $entry['net'] : '';
+						?>
+						<tr>
+							<td><?php echo esc_html( $time ? wp_date( 'Y-m-d H:i:s', $time ) : '' ); ?></td>
+							<td><?php echo esc_html( isset( $forms[ $form ] ) ? $forms[ $form ] : $form ); ?></td>
+							<td><?php echo esc_html( isset( $reasons[ $reason ] ) ? $reasons[ $reason ] : $reason ); ?></td>
+							<td><code><?php echo esc_html( $net ); ?></code></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		<?php endif; ?>
+	</div>
+	<?php
+}

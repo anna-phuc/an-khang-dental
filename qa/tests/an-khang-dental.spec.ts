@@ -31,7 +31,7 @@ const KIT_ID = Number(wp('option get elementor_active_kit'));
 /** Every public URL of the site (PLAN section 2) + the 3 posts. */
 const MAIN_URLS = [
   '/', '/services/', '/services/braces-aligners/', '/services/dental-implants/', '/services/teeth-whitening/',
-  '/pricing/', '/our-team/', '/about/', '/news/', '/contact/', '/about-this-project/', '/privacy-policy/',
+  '/pricing/', '/our-team/', '/about/', '/news/', '/contact/', '/book-appointment/', '/about-this-project/', '/privacy-policy/',
   '/how-often-should-you-get-a-dental-cleaning/', '/braces-or-clear-aligners-how-to-choose/', '/what-to-expect-on-implant-day/',
 ];
 const NOT_FOUND = '/khong-ton-tai/';
@@ -81,6 +81,16 @@ async function newMail(before: string[]): Promise<string[]> {
 
 /** Wait past the 3-second time trap. */
 const passTimeTrap = (page: Page) => page.waitForTimeout(3500);
+
+/** R5: the booking form has its own page; /contact/ only holds the contact form. */
+const BOOK = '/book-appointment/';
+
+/** R5: a blocked bot gets the generic thank-you (no reference) – same page as a real sign-up, nothing stored. */
+async function expectSilentBlock(page: Page, statusId: string) {
+  await expect(page).toHaveURL(/akd_status=sent/);
+  await expect(page.locator(`#${statusId}`)).toContainText(/Thank you|on the list/);
+  await expect(page.locator(`#${statusId}`)).not.toContainText('AKD-');
+}
 
 /** Y-m-d `days` from today (local), moved forward when it falls on a Sunday. */
 function ymd(days: number, avoidSunday = true): string {
@@ -224,7 +234,7 @@ test.describe('T06 booking form', () => {
     const before = inquiryCountFor('Whitenrun');
     const mailBefore = mailFiles();
 
-    await page.goto('/contact/?service=braces-aligners');
+    await page.goto(BOOK + '?service=braces-aligners');
     await expect(page.locator('form#akd-booking-form')).toHaveCount(1);
     await expect(page.locator('#akd-book-service')).toHaveValue('braces-aligners');
     await expect(page.locator('#akd-book-estimate')).toHaveText('Starting from $4,800 – final price confirmed after your exam.');
@@ -265,7 +275,7 @@ test.describe('T06 booking form', () => {
     const before = inquiryCountFor('Negbook');
 
     for (const phone of ['12345', '(155) 555-0132', 'abc']) {
-      await page.goto('/contact/');
+      await page.goto(BOOK);
       await fillBooking(page, { name: 'Jordan Negbook', phone, service: 'check-up-cleaning' });
       await passTimeTrap(page);
       await page.click('#akd-booking-form button[type="submit"]');
@@ -278,7 +288,7 @@ test.describe('T06 booking form', () => {
     }
 
     // 415-555-0132 is accepted (no phone error); the past date is rejected.
-    await page.goto('/contact/');
+    await page.goto(BOOK);
     await fillBooking(page, { name: 'Jordan Negbook', phone: '415-555-0132', date: ymd(-2, false), service: 'emergency-care' });
     await passTimeTrap(page);
     await page.click('#akd-booking-form button[type="submit"]');
@@ -288,7 +298,7 @@ test.describe('T06 booking form', () => {
     await expect(page.locator('#akd-book-service')).toHaveValue('emergency-care');
 
     // Sunday is rejected.
-    await page.goto('/contact/');
+    await page.goto(BOOK);
     await fillBooking(page, { name: 'Jordan Negbook', date: nextSunday(), service: 'fillings-crowns' });
     await passTimeTrap(page);
     await page.click('#akd-booking-form button[type="submit"]');
@@ -303,22 +313,37 @@ test.describe('T06 booking form', () => {
     const log = logSize();
 
     // Honeypot filled → generic thank-you, nothing stored.
-    await page.goto('/contact/');
+    await page.goto(BOOK);
     await fillBooking(page, { name: 'Jordan Negbook', service: 'check-up-cleaning' });
     await page.evaluate(() => { (document.querySelector('#akd-booking-form [name="akd_website"]') as HTMLInputElement).value = 'http://spam.example'; });
     await passTimeTrap(page);
     await page.click('#akd-booking-form button[type="submit"]');
-    await expect(page).toHaveURL(/akd_status=sent/);
-    await expect(page.locator('#akd-book-status')).not.toContainText('AKD-');
+    await expectSilentBlock(page, 'akd-book-status');
 
-    // Sent under 3 s → message, nothing stored.
-    await page.goto('/contact/');
+    // R5: sent under 3 s → silent fake thank-you, nothing stored (bots learn nothing).
+    await page.goto(BOOK);
     await fillBooking(page, { name: 'Jordan Negbook', service: 'check-up-cleaning' });
     await page.click('#akd-booking-form button[type="submit"]');
-    await expect(page.locator('#akd-book-status')).toContainText('That was quick');
+    await expectSilentBlock(page, 'akd-book-status');
+
+    // R5: forged time stamp → silent block.
+    await page.goto(BOOK);
+    await fillBooking(page, { name: 'Jordan Negbook', service: 'check-up-cleaning' });
+    await passTimeTrap(page);
+    await page.evaluate(() => { (document.querySelector('#akd-booking-form [name="akd_ts"]') as HTMLInputElement).value = '1700000000.deadbeefdeadbeefdeadbeefdeadbeef'; });
+    await page.click('#akd-booking-form button[type="submit"]');
+    await expectSilentBlock(page, 'akd-book-status');
+
+    // R5: three links in the notes → silent block.
+    await page.goto(BOOK);
+    await fillBooking(page, { name: 'Jordan Negbook', service: 'check-up-cleaning' });
+    await page.fill('#akd-book-notes', 'See https://a.example and https://b.example and www.c-example.com now');
+    await passTimeTrap(page);
+    await page.click('#akd-booking-form button[type="submit"]');
+    await expectSilentBlock(page, 'akd-book-status');
 
     // Bad nonce.
-    await page.goto('/contact/');
+    await page.goto(BOOK);
     await fillBooking(page, { name: 'Jordan Negbook', service: 'check-up-cleaning' });
     await page.evaluate(() => { (document.querySelector('#akd-booking-form [name="_akd_nonce"]') as HTMLInputElement).value = 'bad'; });
     await passTimeTrap(page);
@@ -326,7 +351,7 @@ test.describe('T06 booking form', () => {
     await expect(page.locator('#akd-book-status')).toContainText('session has expired');
 
     // email[]=x → treated as empty: no 500, English error next to the field.
-    await page.goto('/contact/');
+    await page.goto(BOOK);
     await fillBooking(page, { name: 'Jordan Negbook', service: 'check-up-cleaning' });
     await page.evaluate(() => { (document.querySelector('#akd-booking-form [name="email"]') as HTMLInputElement).name = 'email[]'; });
     await passTimeTrap(page);
@@ -339,7 +364,7 @@ test.describe('T06 booking form', () => {
 
     // akd_return[]=x → falls back to the home page on this site (no 500, no open redirect).
     // Consent left unticked so the request is rejected and no record is created.
-    await page.goto('/contact/');
+    await page.goto(BOOK);
     await fillBooking(page, { name: 'Jordan Negbook', service: 'check-up-cleaning', consent: false });
     await page.evaluate(() => { (document.querySelector('#akd-booking-form [name="akd_return"]') as HTMLInputElement).name = 'akd_return[]'; });
     await passTimeTrap(page);
@@ -357,10 +382,10 @@ test.describe('T06 booking form', () => {
   });
 
   test('hand-made thank-you URL does not show an unsigned ref', async ({ page }) => {
-    await page.goto('/contact/?akd_form=booking&akd_status=sent&akd_ref=AKD-202699999');
+    await page.goto(BOOK + '?akd_form=booking&akd_status=sent&akd_ref=AKD-202699999');
     await expect(page.locator('#akd-book-status')).toContainText('Thank you');
     await expect(page.locator('#akd-book-status')).not.toContainText('AKD-202699999');
-    await page.goto('/contact/?akd_form=booking&akd_status=sent&akd_ref=AKD-202699999&akd_sig=0123456789abcdef0123456789abcdef');
+    await page.goto(BOOK + '?akd_form=booking&akd_status=sent&akd_ref=AKD-202699999&akd_sig=0123456789abcdef0123456789abcdef');
     await expect(page.locator('#akd-book-status')).not.toContainText('AKD-202699999');
   });
 });
@@ -395,24 +420,49 @@ test.describe('T07 contact form', () => {
     await page.evaluate(() => { (document.querySelector('#akd-contact-form [name="akd_website"]') as HTMLInputElement).value = 'x'; });
     await passTimeTrap(page);
     await page.click('#akd-contact-form button[type="submit"]');
-    await expect(page).toHaveURL(/akd_status=sent/);
+    await expectSilentBlock(page, 'akd-contact-status');
 
-    // Time trap (< 3 s).
+    // Time trap (< 3 s) → R5: silent fake thank-you.
     await page.goto('/contact/');
     await page.fill('#akd-contact-name', 'Fast Negcontact');
     await page.fill('#akd-contact-email', 'fast@example.com');
     await page.fill('#akd-contact-message', 'A message that is long enough to pass the length check.');
     await page.check('#akd-contact-consent');
     await page.click('#akd-contact-form button[type="submit"]');
-    await expect(page.locator('#akd-contact-status')).toContainText('That was quick');
+    await expectSilentBlock(page, 'akd-contact-status');
+
+    // R5: email header injection attempt (newline in the email field) → silent block.
+    await page.goto('/contact/');
+    await page.fill('#akd-contact-name', 'Inject Negcontact');
+    await page.evaluate(() => {
+      const f = document.querySelector('#akd-contact-email') as HTMLInputElement;
+      f.type = 'hidden'; // a hidden input keeps CR/LF (text inputs strip them)
+      f.value = 'x@example.com\r\nBcc: victim@example.com';
+    });
+    await page.fill('#akd-contact-message', 'A message that is long enough to pass the length check.');
+    await page.check('#akd-contact-consent');
+    await passTimeTrap(page);
+    await page.click('#akd-contact-form button[type="submit"]');
+    await expectSilentBlock(page, 'akd-contact-status');
+
+    // R5: zero-width / control characters in the message → silent block.
+    await page.goto('/contact/');
+    await page.fill('#akd-contact-name', 'Odd Negcontact');
+    await page.fill('#akd-contact-email', 'odd@example.com');
+    await page.fill('#akd-contact-message', 'Hel​lo th​ere, che​ap pi​lls on​line to​day.');
+    await page.check('#akd-contact-consent');
+    await passTimeTrap(page);
+    await page.click('#akd-contact-form button[type="submit"]');
+    await expectSilentBlock(page, 'akd-contact-status');
 
     expect(inquiryCountFor('Negcontact')).toBe(before);
   });
 });
 
 test.describe('T07 newsletter (one row, footer)', () => {
+  // R5 (bug 2): one row with a 12px gap from 480px; stacked (field above a full-width button) below 480px.
   for (const width of [360, 375, 768, 1280]) {
-    test(`input and button on one row with equal height at ${width}px`, async ({ page }, info) => {
+    test(`input and button: equal height, ${width < 480 ? 'stacked' : 'one row with a gap'} at ${width}px`, async ({ page }, info) => {
       desktopOnly(info.project.name);
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
@@ -422,10 +472,16 @@ test.describe('T07 newsletter (one row, footer)', () => {
       const a = await input.boundingBox();
       const b = await button.boundingBox();
       expect(a && b).toBeTruthy();
-      expect(Math.abs(a!.y - b!.y)).toBeLessThanOrEqual(2);
       expect(Math.abs(a!.height - b!.height)).toBeLessThanOrEqual(0.5);
       expect(b!.height).toBeGreaterThanOrEqual(48);
-      expect(b!.x).toBeGreaterThan(a!.x); // button to the right of the input
+      if (width < 480) {
+        expect(b!.y).toBeGreaterThanOrEqual(a!.y + a!.height + 8); // button below the field
+        expect(Math.abs(a!.width - b!.width)).toBeLessThanOrEqual(1); // full width
+      } else {
+        expect(Math.abs(a!.y - b!.y)).toBeLessThanOrEqual(2);
+        expect(b!.x).toBeGreaterThanOrEqual(a!.x + a!.width + 8); // button to the right, with a gap
+        expect(a!.width).toBeGreaterThanOrEqual(200);
+      }
       // Label "Email address" sits above the row.
       const label = await page.locator('label[for="akd-nl-email"]').boundingBox();
       expect(label!.y + label!.height).toBeLessThanOrEqual(a!.y + 1);
@@ -440,11 +496,11 @@ test.describe('T07 newsletter (one row, footer)', () => {
     await page.evaluate(() => { (document.querySelector('#akd-newsletter-form [name="akd_website"]') as HTMLInputElement).value = 'x'; });
     await passTimeTrap(page);
     await page.click('#akd-newsletter-form button[type="submit"]');
-    await expect(page).toHaveURL(/akd_status=sent/);
+    await expectSilentBlock(page, 'akd-nl-status');
     await page.goto('/');
     await page.fill('#akd-nl-email', other);
     await page.click('#akd-newsletter-form button[type="submit"]');
-    await expect(page.locator('#akd-nl-status')).toContainText('That was quick');
+    await expectSilentBlock(page, 'akd-nl-status');
     expect(inquiryCountByEmail(other)).toBe(0);
   });
 });
@@ -531,7 +587,7 @@ test.describe('T10 Home', () => {
     expect(wp('option get show_on_front')).toBe('page');
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('.akd-hero').getByRole('link', { name: 'Book an appointment' })).toHaveAttribute('href', '/contact/#book');
+    await expect(page.locator('.akd-hero').getByRole('link', { name: 'Book an appointment' })).toHaveAttribute('href', '/book-appointment/');
     await expect(page.locator('.akd-service-card')).toHaveCount(6);
     await expect(page.locator('.akd-why-item')).toHaveCount(4);
     await expect(page.locator('.akd-doctor-card')).toHaveCount(3);
@@ -545,7 +601,7 @@ test.describe('T10 Home', () => {
       await expect(page.locator(`.akd-service-card a[href="/services/${slug}/"]`)).toHaveCount(1);
     }
     for (const key of ['check-up-cleaning', 'fillings-crowns', 'emergency-care']) {
-      await expect(page.locator(`.akd-service-card a[href="/contact/?service=${key}#book"]`)).toHaveCount(1);
+      await expect(page.locator(`.akd-service-card a[href="/book-appointment/?service=${key}"]`)).toHaveCount(1);
     }
   });
 
@@ -585,19 +641,83 @@ test.describe('T11 Services and Pricing', () => {
     await expect(page.locator('.akd-service-card a[href^="/services/"]')).toHaveCount(3);
   });
 
-  test('/pricing/: 4 tabs, clicking a tab switches the panel, USD prices', async ({ page }) => {
+  // R5 (bug 3): tabs.js – WAI-ARIA tabs from 768px, a disclosure accordion (buttons + aria-expanded) below.
+  test('/pricing/: 4 tabs (≥768) or 4 toggles (<768) that open AND close, keyboard, USD prices', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     const res = await page.goto('/pricing/');
     expect(res?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveCount(1);
-    const tabs = page.locator('.akd-tabs [role="tab"]:visible');
-    await expect(tabs).toHaveCount(4);
-    await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
-    await tabs.nth(3).click();
-    await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
-    await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'false');
-    await expect(page.locator('.akd-tabs [role="tabpanel"]:visible')).toContainText('$3,200');
+    const width = page.viewportSize()!.width;
+    if (width >= 768) {
+      const tabs = page.locator('.akd-tabs [role="tab"]:visible');
+      await expect(tabs).toHaveCount(4);
+      await expect(page.locator('.akd-tabs [role="tablist"]')).toHaveCount(1);
+      await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
+      await expect(tabs.nth(0)).toHaveAttribute('tabindex', '0');
+      await expect(tabs.nth(1)).toHaveAttribute('tabindex', '-1');
+      await tabs.nth(3).click();
+      await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
+      await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'false');
+      await expect(page.locator('.akd-tabs [role="tabpanel"]:visible')).toContainText('$3,200');
+      // Keyboard: Home → first tab selected and focused; ArrowRight → second.
+      await tabs.nth(3).focus();
+      await page.keyboard.press('Home');
+      await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
+      await expect(tabs.nth(0)).toBeFocused();
+      await page.keyboard.press('ArrowRight');
+      await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+      await expect(tabs.nth(1)).toBeFocused();
+      const panelId = await tabs.nth(1).getAttribute('aria-controls');
+      await expect(page.locator(`#${panelId}`)).toBeVisible();
+      await expect(page.locator(`#${panelId}`)).toHaveAttribute('aria-labelledby', (await tabs.nth(1).getAttribute('id'))!);
+    } else {
+      const toggles = page.locator('.akd-tabs [aria-expanded]:visible');
+      await expect(toggles).toHaveCount(4);
+      await expect(page.locator('.akd-tabs [role="tab"]')).toHaveCount(0);
+      const first = toggles.nth(0);
+      await expect(first).toContainText('Preventive');
+      await expect(first).toHaveAttribute('aria-expanded', 'true');
+      const panel = page.locator(`#${await first.getAttribute('aria-controls')}`);
+      await expect(panel).toBeVisible();
+      // The bug: tapping the open "Preventive" did nothing. Now it closes, and opens again.
+      await first.click();
+      await expect(first).toHaveAttribute('aria-expanded', 'false');
+      await expect(panel).toBeHidden();
+      await first.click();
+      await expect(first).toHaveAttribute('aria-expanded', 'true');
+      await expect(panel).toBeVisible();
+      // Keyboard: Enter on the 4th opens it (several may be open), Space closes it.
+      const last = toggles.nth(3);
+      await last.focus();
+      await page.keyboard.press('Enter');
+      await expect(last).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator(`#${await last.getAttribute('aria-controls')}`)).toContainText('$3,200');
+      await expect(first).toHaveAttribute('aria-expanded', 'true');
+      await page.keyboard.press('Space');
+      await expect(last).toHaveAttribute('aria-expanded', 'false');
+    }
     const html = await page.content();
     for (const price of ['$95', '$350', '$3,200']) expect(html).toContain(price);
+    expect(errors).toEqual([]);
+  });
+
+  test('FAQ / service Q&A accordions open and close (native details)', async ({ page }) => {
+    for (const u of ['/', '/services/dental-implants/']) {
+      await page.goto(u);
+      const item = page.locator('.akd-faq details, .akd-qa details').first();
+      const summary = item.locator('summary');
+      await summary.scrollIntoViewIfNeeded();
+      const wasOpen = await item.evaluate((d) => (d as HTMLDetailsElement).open);
+      await summary.click();
+      await expect.poll(() => item.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(!wasOpen);
+      await summary.click();
+      await expect.poll(() => item.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(wasOpen);
+      await summary.focus();
+      await page.keyboard.press('Enter');
+      await expect.poll(() => item.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(!wasOpen);
+    }
   });
 });
 
@@ -673,7 +793,7 @@ test.describe('QC-BACKEND one source for business data', () => {
 test.describe('T13 remaining pages, menus, authors', () => {
   test('content counts and fictional authors', async () => {
     expect(wp('post list --post_type=post --post_status=publish --format=count')).toBe('3');
-    expect(wp('post list --post_type=page --post_status=publish --format=count')).toBe('9');
+    expect(wp('post list --post_type=page --post_status=publish --format=count')).toBe('10'); // R5: + Book an appointment
     expect(wp('user list --role=author --format=count')).toBe('2');
     const authors = wp('eval-file sites/an-khang-dental/seed/tools/check-authors.php');
     expect(authors).not.toContain('FAIL');
@@ -712,15 +832,18 @@ test.describe('T13 remaining pages, menus, authors', () => {
     }
   });
 
-  test('/contact/: both forms, no Google Maps request until "Load map", then a lazy iframe with a title', async ({ page }) => {
+  // R5 (bug 1): one form per page – /contact/ holds only the contact form plus a card to /book-appointment/.
+  test('/contact/: only the contact form + a "Book an appointment" card; no Google Maps request until "Load map", then a lazy iframe with a title', async ({ page }) => {
     const maps: string[] = [];
     page.on('request', (r) => {
       if (/google\.[a-z.]+\/maps/.test(r.url())) maps.push(r.url());
     });
     await page.goto('/contact/', { waitUntil: 'networkidle' });
-    await expect(page.locator('form#akd-booking-form')).toHaveCount(1);
+    await expect(page.locator('form#akd-booking-form')).toHaveCount(0);
     await expect(page.locator('form#akd-contact-form')).toHaveCount(1);
-    await expect(page.locator('#book form#akd-booking-form')).toHaveCount(1);
+    await expect(page.locator('form.akd-form:not(#akd-newsletter-form)')).toHaveCount(1);
+    await expect(page.locator('.akd-book-note a[href="/book-appointment/"]')).toHaveCount(1);
+    await expect(page.locator('a[href*="#book"]')).toHaveCount(0);
     await expect(page.locator('iframe')).toHaveCount(0);
     expect(maps).toEqual([]);
     await page.getByRole('button', { name: 'Load map' }).click();
@@ -728,6 +851,44 @@ test.describe('T13 remaining pages, menus, authors', () => {
     await expect(frame).toHaveCount(1);
     await expect(frame).toHaveAttribute('loading', 'lazy');
     await expect(frame).toHaveAttribute('title', /An Khang Dental/);
+  });
+
+  test('/book-appointment/: one H1, only the booking form (at #book), link back to Contact, by the fictional author', async ({ page }) => {
+    const res = await page.goto(BOOK);
+    expect(res?.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText('Book an appointment');
+    await expect(page.locator('#book form#akd-booking-form')).toHaveCount(1);
+    await expect(page.locator('form#akd-contact-form')).toHaveCount(0);
+    await expect(page.locator('.akd-contact-aside a[href="/contact/"]')).toHaveCount(1);
+    const id = wp('post list --post_type=page --name=book-appointment --field=ID');
+    expect(wp(`post get ${id} --field=post_author`)).toBe(wp('user get linh.nguyen --field=ID'));
+    // Header "Book now" goes here.
+    await expect(page.locator('header.akd-header a[href$="/book-appointment/"]').first()).toBeAttached();
+  });
+
+  test('legacy /contact/#book and /contact/?service=x land on /book-appointment/ (service kept)', async ({ page, request }) => {
+    await page.goto('/contact/#book');
+    await expect.poll(() => new URL(page.url()).pathname).toBe(BOOK);
+    await expect(page.locator('form#akd-booking-form')).toHaveCount(1);
+    await page.goto('/contact/?service=dental-implants#book');
+    await expect.poll(() => new URL(page.url()).pathname).toBe(BOOK);
+    await expect(page.locator('#akd-book-service')).toHaveValue('dental-implants');
+    const r = await request.get('/contact/?service=teeth-whitening', { maxRedirects: 0 });
+    expect(r.status()).toBe(301);
+    expect(r.headers()['location']).toMatch(/\/book-appointment\/\?service=teeth-whitening$/);
+    // Plain /contact/ stays put.
+    await page.goto('/contact/');
+    await page.waitForTimeout(300);
+    expect(new URL(page.url()).pathname).toBe('/contact/');
+  });
+
+  test('no link on the main pages points to the old /contact/#book', async ({ page }, info) => {
+    desktopOnly(info.project.name);
+    for (const u of MAIN_URLS) {
+      await page.goto(u);
+      await expect(page.locator('a[href*="contact/#book"], a[href*="contact/?service="]'), u).toHaveCount(0);
+    }
   });
 });
 
@@ -794,6 +955,9 @@ test.describe('T14 SEO and schema', () => {
     expect((services.match(/<loc>/g) ?? []).length).toBe(3);
     expect((await request.get('/wp-sitemap-users-1.xml')).status()).toBe(404);
     expect((await request.get('/robots.txt')).status()).toBe(200);
+    const pagesMap = await (await request.get('/wp-sitemap-posts-page-1.xml')).text();
+    expect(pagesMap).toContain('/book-appointment/');
+    expect(pagesMap).not.toContain('#book');
     await page.goto('/contact/?akd_status=sent&akd_form=contact');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await page.goto('/contact/');
@@ -808,7 +972,7 @@ test.describe('T15 motion', () => {
   test('files: motion.js < 3 KB, deferred; no background-attachment; no animation library', async ({ page }) => {
     const js = path.join(SITE_ROOT, 'wp-content/themes/akd-child/assets/js');
     expect(fs.statSync(path.join(js, 'motion.js')).size).toBeLessThan(3072);
-    expect(fs.readdirSync(js).sort()).toEqual(['accordion.js', 'map-facade.js', 'motion.js']); // own small scripts only
+    expect(fs.readdirSync(js).sort()).toEqual(['accordion.js', 'map-facade.js', 'motion.js', 'tabs.js']); // own small scripts only (R5: tabs.js for Pricing)
     expect(fs.readFileSync(path.join(SITE_ROOT, 'wp-content/themes/akd-child/assets/css/main.css'), 'utf8')).not.toContain('background-attachment');
     await page.goto('/');
     await expect(page.locator('script#akd-child-motion-js')).toHaveAttribute('defer', '');
@@ -861,7 +1025,7 @@ test.describe('T15 motion', () => {
   });
 
   test('a focused text field hides the mobile action bar (akd-typing)', async ({ page }) => {
-    await page.goto('/contact/', { waitUntil: 'networkidle' });
+    await page.goto(BOOK, { waitUntil: 'networkidle' });
     await page.locator('#akd-book-name').focus();
     await expect(page.locator('html')).toHaveClass(/akd-typing/);
     if (page.viewportSize()!.width <= 767) {
@@ -939,7 +1103,7 @@ test.describe('T16 responsive and accessibility', () => {
     test('every URL + 404 + form error and thank-you states: axe 0 serious/critical', async ({ page }, info) => {
       test.skip(!['mobile-375', 'desktop-1280', 'firefox-1280', 'webkit-1280'].includes(info.project.name), 'axe at 375 and 1280');
       test.setTimeout(240_000);
-      const states = ['/contact/?akd_form=booking&akd_status=sent', '/contact/?akd_form=contact&akd_status=sent', '/?akd_form=newsletter&akd_status=sent'];
+      const states = [BOOK + '?akd_form=booking&akd_status=sent', '/contact/?akd_form=contact&akd_status=sent', '/?akd_form=newsletter&akd_status=sent'];
       for (const u of [...MAIN_URLS, NOT_FOUND, ...states]) {
         await page.goto(u, { waitUntil: 'networkidle' });
         await settleAnimations(page);
@@ -955,7 +1119,7 @@ test.describe('T16 responsive and accessibility', () => {
     test('form error summary (booking + contact sent empty after 3 s): links #7F1B16 underlined, axe 0 serious/critical', { tag: '@form' }, async ({ page }, info) => {
       desktopOnly(info.project.name);
       for (const id of ['akd-booking-form', 'akd-contact-form']) {
-        await page.goto('/contact/', { waitUntil: 'networkidle' });
+        await page.goto(id === 'akd-booking-form' ? BOOK : '/contact/', { waitUntil: 'networkidle' });
         await passTimeTrap(page);
         await page.locator(`#${id} [type=submit]`).click();
         // The POST answers with a redirect (PRG): wait for the error page itself, not for the old page to go idle.
@@ -1073,23 +1237,56 @@ test.describe('QC r1 fixes', () => {
     }
   });
 
-  test('RV-1 footer newsletter: email field ≥ 200 px, one row with the button, both 52 px high (360–1920)', async ({ page }, info) => {
+  // R5 (bug 2): from 480 px one row with a 12 px gap; below 480 px stacked (button under the field, full width).
+  test('RV-1 footer newsletter: email field ≥ 200 px, both 52 px high, gap 12 px, stacked < 480 (360–1920)', async ({ page }, info) => {
     desktopOnly(info.project.name);
-    for (const width of [360, 375, 400, 768, 900, 1024, 1100, 1199, 1200, 1280, 1440, 1920]) {
+    for (const width of [360, 375, 400, 479, 480, 768, 900, 1024, 1100, 1199, 1200, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/contact/', { waitUntil: 'domcontentloaded' });
       const m = await page.evaluate(() => {
         const i = document.querySelector('.akd-footer #akd-nl-email')!.getBoundingClientRect();
         const b = document.querySelector('.akd-footer #akd-newsletter-form button[type="submit"]')!.getBoundingClientRect();
-        return { iw: i.width, ih: i.height, bh: b.height, dy: Math.abs(i.top - b.top), bx: b.left - i.right, scrollW: document.documentElement.scrollWidth };
+        return { iw: i.width, bw: b.width, ih: i.height, bh: b.height, dy: Math.abs(i.top - b.top), gy: b.top - i.bottom, bx: b.left - i.right, scrollW: document.documentElement.scrollWidth };
       });
       expect(m.iw, `${width}px field width`).toBeGreaterThanOrEqual(200);
-      expect(m.dy, `${width}px same row`).toBeLessThanOrEqual(1);
       expect(Math.abs(m.ih - 52), `${width}px field height`).toBeLessThanOrEqual(0.5);
       expect(Math.abs(m.bh - 52), `${width}px button height`).toBeLessThanOrEqual(0.5);
-      expect(m.bx, `${width}px button right of the field`).toBeGreaterThanOrEqual(-0.5);
+      if (width < 480) {
+        expect(Math.abs(m.gy - 12), `${width}px button 12 px under the field`).toBeLessThanOrEqual(0.5);
+        expect(Math.abs(m.bw - m.iw), `${width}px button full width`).toBeLessThanOrEqual(0.5);
+      } else {
+        expect(m.dy, `${width}px same row`).toBeLessThanOrEqual(1);
+        expect(Math.abs(m.bx - 12), `${width}px 12 px gap`).toBeLessThanOrEqual(0.5);
+      }
       expect(m.scrollW, `${width}px no horizontal scroll`).toBeLessThanOrEqual(width);
     }
+  });
+
+  test('R5 bug 2: buttons share one system (52 px, radius 12, weight 600, 16 px, padding 28) and the footer Subscribe has ≥ 4.5:1 contrast', async ({ page }, info) => {
+    desktopOnly(info.project.name);
+    const sel = '.akd-header__cta, .akd-btn, .akd-el-btn .elementor-button, #akd-newsletter-form button[type="submit"], .akd-map__btn';
+    for (const u of ['/', BOOK, '/contact/', '/news/', '/services/dental-implants/', NOT_FOUND]) {
+      await page.goto(u, { waitUntil: 'domcontentloaded' });
+      const r = await page.evaluate((s) => [...document.querySelectorAll(s)]
+        .filter((el) => (el as HTMLElement).checkVisibility?.() && !el.closest('.akd-actionbar'))
+        .map((el) => {
+          const cs = getComputedStyle(el);
+          return { t: (el.textContent || '').trim().slice(0, 24), h: Math.round(el.getBoundingClientRect().height), r: cs.borderTopLeftRadius, w: cs.fontWeight, f: cs.fontSize, px: cs.paddingLeft };
+        }), sel);
+      expect(r.length, u).toBeGreaterThan(0);
+      for (const b of r) expect(b, `${u} ${b.t}`).toMatchObject({ h: 52, r: '12px', w: '600', f: '16px', px: '28px' });
+    }
+    await page.goto('/');
+    const c = await page.locator('.akd-footer #akd-newsletter-form button[type="submit"]').evaluate((el) => {
+      const lum = (rgb: string) => {
+        const [r, g, b] = (rgb.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const cs = getComputedStyle(el);
+      const a = lum(cs.color), b = lum(cs.backgroundColor);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+    expect(c).toBeGreaterThanOrEqual(4.5);
   });
 
   test('RV-2 Back to top: round 52 px (48 px < 768), never covers a footer link at the end of the page', async ({ page }, info) => {
@@ -1160,19 +1357,21 @@ test.describe('QC r1 fixes', () => {
       expect(Math.abs(wrap!.x + wrap!.width / 2 - vw / 2), 'centred').toBeLessThanOrEqual(2);
     }
     if (vw < 768) {
+      // R5 (bug 3): below 768 the titles are disclosure buttons (aria-expanded) and the panels role="region".
       const titles = page.locator('.akd-tabs .e-n-tab-title');
-      const panel = page.locator('.akd-tabs [role="tabpanel"]:visible');
+      const panel = page.locator('.akd-tabs [role="region"]:visible');
       const t1 = (await titles.nth(0).boundingBox())!;
       const t2 = (await titles.nth(1).boundingBox())!;
       const p = (await panel.boundingBox())!;
       expect(p.y, 'open panel below its title').toBeGreaterThan(t1.y);
       expect(t2.y, 'next title below the open panel').toBeGreaterThan(p.y + p.height - 1);
+      await titles.nth(0).click(); // close the first so only the third is open
       await titles.nth(2).click();
-      await expect(titles.nth(2)).toHaveAttribute('aria-selected', 'true');
+      await expect(titles.nth(2)).toHaveAttribute('aria-expanded', 'true');
       const t3 = (await titles.nth(2).boundingBox())!;
-      const p3 = (await page.locator('.akd-tabs [role="tabpanel"]:visible').boundingBox())!;
+      const p3 = (await page.locator('.akd-tabs [role="region"]:visible').boundingBox())!;
       expect(p3.y, 'third panel opens under the third title').toBeGreaterThan(t3.y);
-      await expect(page.locator('.akd-tabs [role="tabpanel"]:visible')).toContainText('$4,800');
+      await expect(page.locator('.akd-tabs [role="region"]:visible')).toContainText('$4,800');
     }
   });
 
@@ -1199,9 +1398,9 @@ test.describe('T17 forms on cached pages', () => {
 
   test('T17 | public pages are served from the page cache for visitors', async ({ page }, info) => {
     desktopOnly(info.project.name);
-    for (const u of ['/', '/services/', '/pricing/', '/contact/', '/services/dental-implants/', '/news/']) await gotoCached(page, u);
+    for (const u of ['/', '/services/', '/pricing/', '/contact/', BOOK, '/services/dental-implants/', '/news/']) await gotoCached(page, u);
     // Query-string URLs (form results, ?service=) are never cached.
-    const q = await page.request.get('/contact/?service=dental-implants');
+    const q = await page.request.get(BOOK + '?service=dental-implants');
     expect(q.headers()['x-wp-super-cache']).toBeUndefined();
   });
 
@@ -1274,7 +1473,7 @@ test.describe('T17 forms on cached pages', () => {
   // "sent after 3 s → accepted" half; the tests below are the "sent at once → blocked" half and the no-JS path.
   test('T17/QC-LK-005 | cached pages print an empty stamp; the uncached endpoint signs one (no-store); JS fills it', async ({ page }, info) => {
     desktopOnly(info.project.name);
-    for (const u of ['/', '/contact/', '/services/dental-implants/']) {
+    for (const u of ['/', '/contact/', BOOK, '/services/dental-implants/']) {
       await page.request.get(u);
       const res = await page.request.get(u);
       expect(res.headers()['x-wp-super-cache'] ?? '').toContain('Served supercache');
@@ -1290,12 +1489,14 @@ test.describe('T17 forms on cached pages', () => {
     const ts = String((await ep.json()).ts);
     expect(ts).toMatch(/^\d{10}\.[0-9a-f]{32}$/);
     expect(Math.abs(Number(ts.split('.')[0]) - Date.now() / 1000)).toBeLessThan(30);
-    await gotoCached(page, '/contact/');
+    await gotoCached(page, BOOK);
     await expect.poll(() => page.locator('#akd-booking-form input[name="akd_ts"]').inputValue()).toMatch(/^\d{10}\.[0-9a-f]{32}$/);
+    await gotoCached(page, '/contact/');
     await expect.poll(() => page.locator('#akd-contact-form input[name="akd_ts"]').inputValue()).toMatch(/^\d{10}\.[0-9a-f]{32}$/);
   });
 
-  test('T17/QC-LK-005 | booking, contact and newsletter sent at once on cached pages → "That was quick", no record', { tag: '@form' }, async ({ page }, info) => {
+  // R5: a form sent at once is a bot signal – it gets the generic thank-you (silent block) and nothing is stored.
+  test('T17/QC-LK-005 | booking, contact and newsletter sent at once on cached pages → silent fake thank-you, no record', { tag: '@form' }, async ({ page }, info) => {
     desktopOnly(info.project.name);
     const books = inquiryCountFor('Quickbook');
     const contacts = inquiryCountFor('Quickcontact');
@@ -1304,7 +1505,7 @@ test.describe('T17 forms on cached pages', () => {
     await gotoCached(page, '/services/dental-implants/');
     await fillBooking(page, { name: 'Riley Quickbook', email: 'riley.quickbook@example.com', phone: '(415) 555-0178', date: ymd(5) });
     await page.click('#akd-booking-form button[type="submit"]');
-    await expect(page.locator('#akd-book-status')).toContainText('That was quick');
+    await expectSilentBlock(page, 'akd-book-status');
 
     await gotoCached(page, '/contact/');
     await page.fill('#akd-contact-name', 'Casey Quickcontact');
@@ -1312,12 +1513,12 @@ test.describe('T17 forms on cached pages', () => {
     await page.fill('#akd-contact-message', 'Do you accept Delta Dental PPO for a routine cleaning visit?');
     await page.check('#akd-contact-consent');
     await page.click('#akd-contact-form button[type="submit"]');
-    await expect(page.locator('#akd-contact-status')).toContainText('That was quick');
+    await expectSilentBlock(page, 'akd-contact-status');
 
     await gotoCached(page, '/');
     await page.fill('#akd-nl-email', email);
     await page.click('#akd-newsletter-form button[type="submit"]');
-    await expect(page.locator('#akd-nl-status')).toContainText('That was quick');
+    await expectSilentBlock(page, 'akd-nl-status');
 
     expect(inquiryCountFor('Quickbook')).toBe(books);
     expect(inquiryCountFor('Quickcontact')).toBe(contacts);
@@ -1369,7 +1570,7 @@ test.describe('T18 language, links, console, favicon, settings', () => {
   test('no Vietnamese text on any public URL, 404, form states or wp-login (S2-AC3)', async ({ page }, info) => {
     desktopOnly(info.project.name);
     const states = [
-      '/contact/?akd_form=booking&akd_status=sent', '/contact/?akd_form=contact&akd_status=sent',
+      BOOK + '?akd_form=booking&akd_status=sent', '/contact/?akd_form=contact&akd_status=sent',
       '/?akd_form=newsletter&akd_status=sent', '/?s=implant', '/wp-login.php',
     ];
     for (const u of [...MAIN_URLS, NOT_FOUND, ...states]) {

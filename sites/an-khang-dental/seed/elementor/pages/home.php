@@ -105,7 +105,7 @@ $akd_elements = array(
 			'title'          => 'Gentle dental care you can feel good about.',
 			'lead'           => 'Same-week appointments, clear prices before treatment, and a team that explains every step in plain language.',
 			'buttons'        => array(
-				array( 'Book an appointment', akd_c_url( 'contact/#book' ), 'primary' ),
+				array( 'Book an appointment', akd_c_book_url(), 'primary' ),
 				array( 'View all services', akd_c_url( 'services/' ), 'secondary' ),
 			),
 			'trust'          => array(

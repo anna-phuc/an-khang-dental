@@ -1,6 +1,8 @@
 <?php
 /**
- * Appointment request form: shortcode [akd_booking_form service="<key>"] + admin-post handler.
+ * Appointment request form: shortcode [akd_booking_form service="<key>"] + admin-post handler, and
+ * the booking page helpers (/book-appointment/, redirects from the old /contact/#book links).
+ * Markup: templates/booking-form.php. Shared plumbing (fields, stamp, rate limit, bot checks): forms.php.
  *
  * A request is a lead only (no payment, no confirmed slot, no email to the patient). The "Starting
  * from $X" estimate comes from the service catalog; assets/js/booking-form.js shows it live and the
@@ -205,20 +207,6 @@ function akd_core_booking_shortcode( $atts ) {
 add_shortcode( 'akd_booking_form', 'akd_core_booking_shortcode' );
 
 /**
- * Include a template from akd-core/templates with $view in scope.
- *
- * @param string $file Template file name.
- * @param array  $view Variables for the template.
- * @return void
- */
-function akd_core_load_template( $file, $view ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $view is read by the included template.
-	$path = AKD_CORE_DIR . 'templates/' . basename( $file );
-	if ( is_readable( $path ) ) {
-		include $path;
-	}
-}
-
-/**
  * Register the small estimate script (enqueued only where the booking form is printed).
  *
  * @return void
@@ -256,6 +244,7 @@ function akd_core_booking_handle() {
 	);
 
 	akd_core_form_guard( 'booking' );
+	akd_core_form_check_content( 'booking', array( 'name' ), array( 'notes' ) );
 
 	$errors = array();
 
@@ -367,3 +356,88 @@ function akd_core_booking_handle() {
 }
 add_action( 'admin_post_nopriv_akd_core_booking', 'akd_core_booking_handle' );
 add_action( 'admin_post_akd_core_booking', 'akd_core_booking_handle' );
+
+/*
+ * Booking page. The booking form has its own page (/book-appointment/, "Book an appointment"); the
+ * Contact page only holds the contact form. Old links to /contact/#book or /contact/?service=<key>
+ * are sent on to the booking page (server redirect for the query, inline script for the #book hash,
+ * which never reaches the server and also works on the static copy).
+ */
+
+/**
+ * Path of the page that holds the booking form (filter `akd_core_booking_page_path`).
+ *
+ * @return string Such as "book-appointment".
+ */
+function akd_core_booking_page_path() {
+	return trim( (string) apply_filters( 'akd_core_booking_page_path', 'book-appointment' ), '/' );
+}
+
+/**
+ * URL of the booking page, optionally with a preselected service.
+ *
+ * @param string $service  Catalog key ('' for none; unknown keys are dropped).
+ * @param bool   $relative Root-relative URL (inline script, static copy).
+ * @return string Raw URL (escape on output).
+ */
+function akd_core_booking_page_url( $service = '', $relative = false ) {
+	$page = get_page_by_path( akd_core_booking_page_path() );
+	$url  = ( $page instanceof WP_Post && 'publish' === $page->post_status ) ? get_permalink( $page ) : home_url( user_trailingslashit( akd_core_booking_page_path() ) );
+
+	$service = akd_core_sanitize_service_key( (string) $service );
+	if ( '' !== $service ) {
+		$url = add_query_arg( 'service', $service, $url );
+	}
+
+	return $relative ? wp_make_link_relative( $url ) : $url;
+}
+
+/**
+ * Whether the current view is a page with the contact form but without the booking form (the old
+ * home of the booking form).
+ *
+ * @return bool
+ */
+function akd_core_is_contact_only_page() {
+	return is_page() && akd_core_page_has_form( array( 'akd_contact_form' ) ) && ! akd_core_page_has_form( array( 'akd_booking_form' ) );
+}
+
+/**
+ * /contact/?service=<key> (an old booking link) → 301 to the booking page with that service.
+ *
+ * @return void
+ */
+function akd_core_contact_legacy_redirect() {
+	if ( ! akd_core_is_contact_only_page() ) {
+		return;
+	}
+	$service = akd_core_sanitize_service_key( akd_core_get( 'service' ) );
+	if ( '' === $service ) {
+		return;
+	}
+
+	wp_safe_redirect( akd_core_booking_page_url( $service ), 301 );
+	exit;
+}
+add_action( 'template_redirect', 'akd_core_contact_legacy_redirect', 5 );
+
+/**
+ * Inline script in <head> of the Contact page: /contact/#book (and ?service=<key> on the static copy,
+ * which has no server redirect) → location.replace() to the booking page, keeping the service.
+ * Runs before the page paints; no effect on any other hash.
+ *
+ * @return void
+ */
+function akd_core_contact_legacy_script() {
+	if ( ! akd_core_is_contact_only_page() ) {
+		return;
+	}
+
+	$target = wp_json_encode( akd_core_booking_page_url( '', true ) );
+	wp_print_inline_script_tag(
+		'(function(l){var m=/[?&]service=([a-z0-9-]{1,40})(?:&|$)/.exec(l.search);'
+		. 'if(l.hash==="#book"||m){l.replace(' . $target . '+(m?"?service="+m[1]:""));}})(location);',
+		array( 'id' => 'akd-core-book-redirect' )
+	);
+}
+add_action( 'wp_head', 'akd_core_contact_legacy_script', 1 );

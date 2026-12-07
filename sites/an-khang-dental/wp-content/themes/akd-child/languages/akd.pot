@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T08:58:18+00:00\n"
+"POT-Creation-Date: 2026-12-07T07:00:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: akd\n"
@@ -54,6 +54,7 @@ msgid "Back to home"
 msgstr ""
 
 #: 404.php:32
+#: search.php:94
 msgid "Contact us"
 msgstr ""
 
@@ -112,7 +113,7 @@ msgid "Get dental tips by email"
 msgstr ""
 
 #. translators: %s: site title.
-#: inc/icons.php:96
+#: inc/icons.php:98
 #, php-format
 msgid "%s, home"
 msgstr ""
@@ -123,7 +124,7 @@ msgid "Opening hours"
 msgstr ""
 
 #: inc/shortcodes.php:58
-#: inc/template-tags.php:230
+#: inc/template-tags.php:232
 msgid "Call us"
 msgstr ""
 
@@ -187,17 +188,17 @@ msgstr ""
 msgid "Book this service"
 msgstr ""
 
-#: inc/template-tags.php:237
+#: inc/template-tags.php:239
 #: template-parts/header.php:15
 msgid "Book now"
 msgstr ""
 
-#: inc/template-tags.php:256
+#: inc/template-tags.php:258
 msgid "Learn more"
 msgstr ""
 
 #. translators: %d: minutes.
-#: inc/template-tags.php:297
+#: inc/template-tags.php:299
 #, php-format
 msgid "%d min read"
 msgid_plural "%d min read"
@@ -355,6 +356,10 @@ msgstr ""
 
 #: template-parts/footer.php:79
 msgid "Chat on WhatsApp (opens in a new tab)"
+msgstr ""
+
+#: template-parts/header.php:18
+msgid "Opening hours and phone"
 msgstr ""
 
 #: template-parts/header.php:31
